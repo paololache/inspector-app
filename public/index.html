@@ -189,7 +189,7 @@ function review(a,vname){
 }
 function puntos(a){
   const its=items.concat(custom).filter(i=>i.amb===a),k=ambKey(a);
-  const li=its.map(it=>`<li><b>${esc(it.el)}</b>${it.obs?` — ${esc(it.obs)}`:''}${it.rec?`<br><span class="small">Recomendación: ${esc(it.rec)}</span>`:''}${it.id[0]==='x'?` <button class="dng" data-delitem="${it.id}">Quitar</button>`:''}</li>`).join('');
+  const li=its.map(it=>`<li><b>${esc(it.el)}</b>${it.obs?` — ${esc(it.obs)}`:''}${it.id[0]==='x'?` <button class="dng" data-delitem="${it.id}">Quitar</button>`:''}</li>`).join('');
   return `<details class="gal pts" data-g="p${k}" ${closedG.has('p'+k)?'':'open'}><summary>Puntos a revisar <span>${its.length}</span></summary><ul>${li}</ul></details>`;
 }
 function render(){
