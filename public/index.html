@@ -40,6 +40,8 @@ button.pri{background:var(--ink);color:var(--bg)}
 .steps button.done{border-color:var(--ok);color:var(--ok)}
 .steps button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .steps .cur{font-weight:700;margin-left:6px}
+.rev{margin:16px 0 4px;max-width:760px}
+details.pts ul{margin:0;padding:0 14px 12px 32px;max-width:760px}details.pts li{margin:0 0 10px;font-size:15px}
 .nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:22px 0 0;border-top:3px solid var(--ink);margin-top:10px}
 .nav button{min-height:52px;font-size:17px;padding:10px 20px}.nav button:disabled{opacity:.35;cursor:default}
 .card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 16px;padding:18px 0;border-bottom:1px solid var(--line)}
@@ -107,8 +109,6 @@ dialog input,dialog select,dialog textarea{width:100%}
 <div class="filters">
 <div class="vt" id="vt" role="group" aria-label="Visita"></div>
 <div class="steps" id="steps" role="group" aria-label="Secciones"></div>
-<select id="fSev" aria-label="Severidad"><option value="">Toda severidad</option><option value="obs">Con observación</option><option>Moderada</option><option>Leve</option><option>Ninguna</option></select>
-<select id="fLev" aria-label="Levantamiento"><option value="">Todo</option><option>Pendiente</option><option>Levantado</option><option>En discusión</option></select>
 <button id="add" class="pri">+ Agregar sección / elemento</button>
 <span class="status" id="st">Conectando…</span>
 </div>
@@ -137,7 +137,6 @@ const items=BASE.map((r,i)=>({id:'i'+String(i+1).padStart(2,'0'),amb:r[0],el:r[1
 let S={}, custom=[], V=localStorage.getItem('insp-v')||'v1', target=null, pendientes=0;
 if(!VIS.some(v=>v[0]===V))V='v1';
 const st=document.getElementById('st'), list=document.getElementById('list');
-const fSev=document.getElementById('fSev'),fLev=document.getElementById('fLev');
 const now=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
 // Todos los elementos, agrupados por ambiente (las secciones nuevas quedan al final)
 const sections=()=>[...new Set(items.concat(custom).map(i=>i.amb))];
@@ -145,9 +144,11 @@ const sections=()=>[...new Set(items.concat(custom).map(i=>i.amb))];
 function all(){const b=items.concat(custom);return sections().flatMap((a,si)=>b.filter(i=>i.amb===a).map((it,k)=>({...it,sn:si+1,n:`${si+1}.${k+1}`})))}
 let CUR=parseInt(localStorage.getItem('insp-sec')??'0',10);if(!Number.isInteger(CUR))CUR=0;
 function goSec(i){CUR=i;localStorage.setItem('insp-sec',i);render();window.scrollTo({top:Math.max(0,list.offsetTop-150),behavior:'smooth'})}
-function secStats(a){const l=all().filter(i=>i.amb===a);const r=l.filter(i=>vd(i).rate!==null).length;return {total:l.length,rated:r,done:l.length>0&&r===l.length}}
+function ambKey(n){let h=5381;for(const c of n)h=((h*33)^c.charCodeAt(0))>>>0;return 'a'+h}
+function secEnt(a){const obs=items.concat(custom).some(i=>i.amb===a&&i.sev!=='Ninguna');return {id:ambKey(a),est:'',sev:obs?'Leve':'Ninguna'}}
+function secStats(a){const e=secEnt(a),d=vd(e);return {total:1,rated:d.rate!==null?1:0,done:d.rate!==null,e,d}}
 function stepsHtml(secs){return secs.map((a,i)=>`<button data-sec="${i}" class="${secStats(a).done?'done':''}" aria-pressed="${CUR===i}" title="${esc(a)}">${secStats(a).done?'✓ ':''}${i+1}</button>`).join('')+`<button data-sec="-1" aria-pressed="${CUR<0}">Todas</button>`+(CUR>=0?`<span class="cur">${CUR+1}. ${esc(secs[CUR])}</span>`:'')}
-function secHead(si,secs,vname){const a=secs[si],t=secStats(a);return `<h3 class="room" id="s-${si}"><b class="sn">${si+1}</b>${esc(a)}<span>${t.rated} de ${t.total} valorados</span></h3>`+galeria(a,vname)}
+function secHead(si,secs,vname){const a=secs[si],t=secStats(a);return `<h3 class="room" id="s-${si}"><b class="sn">${si+1}</b>${esc(a)}<span>${t.done?'Valorada '+t.d.rate+'/5':'Sin valorar'}</span></h3>`}
 function secNav(si,secs){const last=si>=secs.length-1;return `<div class="nav"><button data-go="${si-1}" ${si===0?'disabled':''}>‹ Anterior</button><button class="pri" data-next="${si}">${last?'Terminar inspección ✓':`Terminar y pasar a ${si+2}. ${esc(secs[si+1])} →`}</button></div>`}
 function vd(it,v=V){const d=S[it.id]?.v?.[v]||{};
   return {est:d.est||(v==='v1'?it.est:''),rate:Number.isInteger(d.rate)?d.rate:null,lev:d.lev||(it.sev==='Ninguna'?'No requiere':'Pendiente'),nota:d.nota||'',fotos:d.fotos||[]}}
@@ -170,7 +171,6 @@ function save(id,patch){const v=V;localPatch(id,v,patch);return run('Guardando�
 async function cargar(){const d=await (await api('/api/datos')).json();S=d.items||{};custom=(d.extra||[]).slice().sort((a,b)=>a.id<b.id?-1:1)}
 
 function visitTabs(){const vt=document.getElementById('vt');vt.hidden=VIS.length<2;if(VIS.length<2)return;vt.innerHTML=VIS.map(([k,a,b])=>`<button data-vis="${k}" aria-pressed="${V===k}">${a}<small>${b}</small></button>`).join('')}
-function ambKey(n){let h=5381;for(const c of n)h=((h*33)^c.charCodeAt(0))>>>0;return 'a'+h}
 const closedG=new Set();
 function refsOf(amb){return [...new Set(items.filter(i=>i.amb===amb&&i.ft).map(i=>i.ft))]}
 function galeria(amb,vname){
@@ -180,45 +180,35 @@ function galeria(amb,vname){
   const add=`<figure class="pf"><div class="im addph"><button data-shot="cam" data-id="${k}">Cámara</button><button data-shot="gal" data-id="${k}">Galería</button></div><figcaption>Sumar fotos del ambiente</figcaption></figure>`;
   return `<details class="gal" data-g="${k}" ${closedG.has(k)?'':'open'}><summary>Fotos del ambiente <span>${refs.length} referencial${refs.length===1?'':'es'} · ${fs.length} de ${esc(vname)}</span></summary><div class="ph">${r}${v}${add}</div></details>`;
 }
+function review(a,vname){
+  const e=secEnt(a),d=vd(e),k=e.id;
+  return `<div class="rev"><span class="lbl">Valoración de la sección · ${esc(vname)} (0 = muy mal, 5 = excelente)</span><div class="rate" data-id="${k}">${[0,1,2,3,4,5].map(n=>`<button data-r="${n}" style="--c:${RC[n]}" aria-pressed="${d.rate===n}">${n}</button>`).join('')}</div>
+  <span class="lbl">Estado</span><div class="seg" data-f="est" data-id="${k}">${ESTADOS.map(x=>`<button data-v="${x}" aria-pressed="${d.est===x}">${x}</button>`).join('')}</div>
+  ${e.sev!=='Ninguna'?`<span class="lbl">Levantamiento de observaciones</span><div class="seg lv" data-f="lev" data-id="${k}">${LEV.map(x=>`<button data-v="${x}" aria-pressed="${d.lev===x}">${x}</button>`).join('')}</div>`:''}
+  <label class="lbl" for="n-${k}">Notas de la revisión</label><textarea id="n-${k}" data-note="${k}" placeholder="Qué se encontró, acuerdos, costo…">${esc(d.nota)}</textarea></div>`;
+}
+function puntos(a){
+  const its=items.concat(custom).filter(i=>i.amb===a),k=ambKey(a);
+  const li=its.map(it=>`<li><b>${esc(it.el)}</b>${it.obs?` — ${esc(it.obs)}`:''}${it.rec?`<br><span class="small">Recomendación: ${esc(it.rec)}</span>`:''}${it.id[0]==='x'?` <button class="dng" data-delitem="${it.id}">Quitar</button>`:''}</li>`).join('');
+  return `<details class="gal pts" data-g="p${k}" ${closedG.has('p'+k)?'':'open'}><summary>Puntos a revisar <span>${its.length}</span></summary><ul>${li}</ul></details>`;
+}
 function render(){
-  const fs=fSev.value,fl=fLev.value,secs=sections();let html='',prev='';visitTabs();
+  const secs=sections(),vname=VIS.find(x=>x[0]===V)[1];visitTabs();
   if(CUR>=secs.length)CUR=secs.length-1;if(CUR<-1)CUR=0;
   document.getElementById('steps').innerHTML=stepsHtml(secs);
-  const vname=VIS.find(x=>x[0]===V)[1];
-  if(CUR>=0)html+=secHead(CUR,secs,vname);
-  for(const it of all()){
-    const d=vd(it);
-    if(CUR>=0&&it.sn-1!==CUR)continue;
-    if(fs==='obs'&&it.sev==='Ninguna')continue; if(fs&&fs!=='obs'&&it.sev!==fs)continue;
-    if(fl&&d.lev!==fl)continue;
-    if(CUR<0&&it.amb!==prev){html+=secHead(it.sn-1,secs,vname);prev=it.amb}
-    const cls=d.lev==='Levantado'?'done':(d.lev==='Pendiente'?'pend':'');
-    const hist=VIS.map(([k,a])=>{const r=vd(it,k).rate;return `V${k[1]} <b>${r===null?'–':r}</b>`}).join(' · ');
-    html+=`<article class="card ${cls}" id="c-${it.id}"><div class="num">${it.n}</div><div>
-      <div class="top"><h2>${esc(it.el)}</h2><span class="tag ${esc(it.sev)}">${esc(it.sev)}</span><span class="tag">${esc(it.resp)}</span>${it.cla?`<span class="tag">${esc(it.cla)}</span>`:''}</div>
-      <div class="body">
-      <div class="txt">${it.obs?`<p><b>Observación.</b> ${esc(it.obs)}</p>`:''}${it.rec?`<p><b>Recomendación.</b> ${esc(it.rec)}</p>`:''}
-      <span class="lbl">Valoración · ${esc(vname)} (0 = muy mal, 5 = excelente)</span><div class="rate" data-id="${it.id}">${[0,1,2,3,4,5].map(n=>`<button data-r="${n}" style="--c:${RC[n]}" aria-pressed="${d.rate===n}">${n}</button>`).join('')}</div>
-      ${VIS.length>1?`<p class="hist">Evolución: ${hist}</p>`:''}
-      <span class="lbl">Estado</span><div class="seg" data-f="est" data-id="${it.id}">${ESTADOS.map(e=>`<button data-v="${e}" aria-pressed="${d.est===e}">${e}</button>`).join('')}</div>
-      ${it.sev!=='Ninguna'||S[it.id]?.v?.[V]?.lev?`<span class="lbl">Levantamiento</span><div class="seg lv" data-f="lev" data-id="${it.id}">${LEV.map(e=>`<button data-v="${e}" aria-pressed="${d.lev===e}">${e}</button>`).join('')}</div>`:''}
-      <label class="lbl" for="n-${it.id}">Notas · ${esc(vname)}</label><textarea id="n-${it.id}" data-note="${it.id}" placeholder="Qué se encontró, acuerdos, costo…">${esc(d.nota)}</textarea>
-      ${it.id[0]==='x'?`<div class="foot"><button class="dng" data-delitem="${it.id}">Eliminar este elemento</button></div>`:''}
-      </div></div></div></article>`;
-  }
-  if(CUR>=0){if(!html.includes('class="card'))html+='<p class="small" style="padding:20px 0">Ningún elemento de esta sección coincide con los filtros.</p>';html+=secNav(CUR,secs)}
-  list.innerHTML=html||'<p class="small" style="padding:30px 0">Nada coincide con los filtros.</p>';
+  let html='';
+  for(const si of (CUR>=0?[CUR]:secs.map((_,i)=>i))){const a=secs[si];html+=secHead(si,secs,vname)+puntos(a)+review(a,vname)+galeria(a,vname)}
+  if(CUR>=0)html+=secNav(CUR,secs);
+  list.innerHTML=html||'<p class="small" style="padding:30px 0">No hay secciones.</p>';
   summary();
 }
 function summary(){
-  const A=all();let obs=0,lev=0,pend=0,fotos=0,sum=0,nr=0;
-  for(const it of A){const d=vd(it);if(it.sev!=='Ninguna'){obs++;if(d.lev==='Levantado')lev++;if(d.lev==='Pendiente')pend++}fotos+=d.fotos.length;if(d.rate!==null){sum+=d.rate;nr++}}
-  for(const a of new Set(A.map(i=>i.amb)))fotos+=vd({id:ambKey(a),sev:'Ninguna'}).fotos.length;
-  document.getElementById('sum').innerHTML=`<div><b>${A.length}</b><span>elementos</span></div><div><b>${nr?(sum/nr).toFixed(1):'–'}</b><span>valoración media (${nr} valorados)</span></div><div class="r"><b>${pend}</b><span>pendientes</span></div><div class="g"><b>${lev}</b><span>levantadas</span></div><div><b>${fotos}</b><span>fotos de esta visita</span></div>`;
-  document.getElementById('prog').style.width=(obs?lev/obs*100:0)+'%';
+  const secs=sections();let rated=0,sum=0,pend=0,lev=0,obs=0,fotos=0;
+  for(const a of secs){const e=secEnt(a),d=vd(e);if(d.rate!==null){rated++;sum+=d.rate}if(e.sev!=='Ninguna'){obs++;if(d.lev==='Levantado')lev++;if(d.lev==='Pendiente')pend++}fotos+=d.fotos.length}
+  document.getElementById('sum').innerHTML=`<div><b>${secs.length}</b><span>secciones</span></div><div><b>${rated?(sum/rated).toFixed(1):'–'}</b><span>valoración media (${rated} valoradas)</span></div><div class="r"><b>${pend}</b><span>con observaciones pendientes</span></div><div class="g"><b>${lev}</b><span>levantadas</span></div><div><b>${fotos}</b><span>fotos de esta visita</span></div>`;
+  document.getElementById('prog').style.width=(secs.length?rated/secs.length*100:0)+'%';
 }
 function fillAmb(){const a=sections();document.getElementById('ambs').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('')}
-[fSev,fLev].forEach(x=>x.addEventListener('change',render));
 document.getElementById('vt').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;V=b.dataset.vis;localStorage.setItem('insp-v',V);render()});
 document.getElementById('steps').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b)goSec(+b.dataset.sec)});
 list.addEventListener('click',e=>{
@@ -229,7 +219,7 @@ list.addEventListener('click',e=>{
     if(si<secs.length-1)goSec(si+1);else{st.textContent='Inspección terminada en esta visita';window.scrollTo({top:0,behavior:'smooth'})}
     return}
   const r=e.target.closest('.rate button');
-  if(r){const id=r.parentElement.dataset.id,n=+r.dataset.r,cur=vd(all().find(x=>x.id===id)).rate;save(id,{rate:cur===n?null:n});render();return}
+  if(r){const id=r.parentElement.dataset.id,n=+r.dataset.r,cur=vd({id,sev:'Ninguna'}).rate;save(id,{rate:cur===n?null:n});render();return}
   const b=e.target.closest('.seg button');
   if(b){const g=b.parentElement;save(g.dataset.id,{[g.dataset.f]:b.dataset.v});render();return}
   const sh=e.target.closest('[data-shot]');

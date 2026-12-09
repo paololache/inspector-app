@@ -92,15 +92,21 @@ async function readData() {
   }
 }
 
+let localLock = Promise.resolve();
 // Lee-modifica-escribe con reintentos si hay conflicto de versiones en GitHub.
 async function updateData(mutate, message) {
   if (!useGithub()) {
-    const file = path.join(process.cwd(), DATA_FILE);
-    const data = await readData();
-    mutate(data);
-    await fs.mkdir(path.dirname(file), { recursive: true });
-    await fs.writeFile(file, JSON.stringify(data, null, 2) + '\n');
-    return data;
+    // En local se serializan las escrituras para no perder cambios simultáneos
+    const run = localLock.then(async () => {
+      const file = path.join(process.cwd(), DATA_FILE);
+      const data = await readData();
+      mutate(data);
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      await fs.writeFile(file, JSON.stringify(data, null, 2) + '\n');
+      return data;
+    });
+    localLock = run.catch(() => {});
+    return run;
   }
   const { repo, branch } = cfg();
   for (let i = 0; i < 5; i++) {
