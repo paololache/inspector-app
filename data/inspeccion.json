@@ -35,10 +35,11 @@
         "v1": {
           "fotos": [],
           "rate": 3,
-          "est": "Regular"
+          "est": "Regular",
+          "nota": "Piso deteriorada "
         }
       },
-      "t": 1796848200428
+      "t": 1796848208690
     }
   },
   "extra": []
