@@ -59,6 +59,12 @@ button.pri{background:var(--ink);color:var(--bg)}
 .hist{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .hist b{color:var(--ink)}
 .dng{border-color:var(--red);color:var(--red)}
+details.gal{margin:14px 0 4px;border:1px solid var(--line);border-radius:4px;background:var(--soft)}
+details.gal summary{cursor:pointer;padding:12px 14px;font-weight:700;min-height:44px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.gal summary span{font-weight:400;font-size:13px;color:var(--mut)}
+details.gal .ph{padding:0 14px 14px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.refchip{font-size:13px;min-height:32px;padding:2px 10px;border-color:var(--line);font-weight:500}
+#lb.one{grid-template-columns:1fr}#lb.one figure:nth-of-type(2){display:none}
 .txt p{margin:0 0 8px;font-size:15px}.txt b{font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .seg button{font-weight:500;border-color:var(--line);padding:8px 12px}
@@ -145,6 +151,16 @@ function save(id,patch){const v=V;localPatch(id,v,patch);return run('Guardando�
 async function cargar(){const d=await (await api('/api/datos')).json();S=d.items||{};custom=(d.extra||[]).slice().sort((a,b)=>a.id<b.id?-1:1)}
 
 function visitTabs(){document.getElementById('vt').innerHTML=VIS.map(([k,a,b])=>`<button data-vis="${k}" aria-pressed="${V===k}">${a}<small>${b}</small></button>`).join('')}
+function ambKey(n){let h=5381;for(const c of n)h=((h*33)^c.charCodeAt(0))>>>0;return 'a'+h}
+const closedG=new Set();
+function refsOf(amb){return [...new Set(items.filter(i=>i.amb===amb&&i.ft).map(i=>i.ft))]}
+function galeria(amb,vname){
+  const k=ambKey(amb),refs=refsOf(amb),fs=vd({id:k,sev:'Ninguna'}).fotos;
+  const r=refs.map(f=>`<figure class="pf"><button class="im" data-za="${k}" data-k="r" data-i="${f}"><img src="fotos/${f}.jpg" alt="Referencial ${f} de ${esc(amb)}" loading="lazy"></button><figcaption>Referencial · ${f}</figcaption></figure>`).join('');
+  const v=fs.map((f,i)=>`<figure class="pf"><button class="im" data-za="${k}" data-k="v" data-i="${i}"><img src="${fotoUrl(f.n)}" alt="Foto ${i+1} de ${esc(amb)}" loading="lazy"></button><button class="del" data-del="${k}" data-n="${esc(f.n)}" aria-label="Quitar foto ${i+1}">×</button><figcaption>${esc(vname)} · ${esc(f.f)}</figcaption></figure>`).join('');
+  const add=`<figure class="pf"><div class="im addph"><button data-shot="cam" data-id="${k}">Cámara</button><button data-shot="gal" data-id="${k}">Galería</button></div><figcaption>Sumar fotos del ambiente</figcaption></figure>`;
+  return `<details class="gal" data-g="${k}" ${closedG.has(k)?'':'open'}><summary>Fotos del ambiente <span>${refs.length} referencial${refs.length===1?'':'es'} · ${fs.length} de ${esc(vname)}</span></summary><div class="ph">${r}${v}${add}</div></details>`;
+}
 function render(){
   const fa=fAmb.value,fs=fSev.value,fl=fLev.value;let html='',prev='';visitTabs();
   const vname=VIS.find(x=>x[0]===V)[1];
@@ -153,15 +169,14 @@ function render(){
     if(fa&&it.amb!==fa)continue;
     if(fs==='obs'&&it.sev==='Ninguna')continue; if(fs&&fs!=='obs'&&it.sev!==fs)continue;
     if(fl&&d.lev!==fl)continue;
-    if(it.amb!==prev){html+=`<h3 class="room">${esc(it.amb)}</h3>`;prev=it.amb}
+    if(it.amb!==prev){html+=`<h3 class="room">${esc(it.amb)}</h3>`+galeria(it.amb,vname);prev=it.amb}
     const cls=d.lev==='Levantado'?'done':(d.lev==='Pendiente'?'pend':'');
-    const ref=it.ft?`<figure class="pf"><button class="im" data-zoom="${it.id}" data-i="-1"><img src="fotos/${esc(it.ft)}.jpg" alt="Foto referencial ${esc(it.el)}" loading="lazy"></button><figcaption>Referencial · ${esc(it.ft)}</figcaption></figure>`:`<figure class="pf"><div class="im"><span class="small">Sin referencial</span></div><figcaption>Agregado en visita</figcaption></figure>`;
     const fotos=d.fotos.map((f,i)=>`<figure class="pf"><button class="im" data-zoom="${it.id}" data-i="${i}"><img src="${fotoUrl(f.n)}" alt="Foto ${i+1} de ${esc(it.el)}" loading="lazy"></button><button class="del" data-del="${it.id}" data-n="${esc(f.n)}" aria-label="Quitar foto ${i+1}">×</button><figcaption>${esc(f.f)}</figcaption></figure>`).join('');
     const add=`<figure class="pf"><div class="im addph"><button data-shot="cam" data-id="${it.id}">Cámara</button><button data-shot="gal" data-id="${it.id}">Galería</button></div><figcaption>${esc(vname)} · ${d.fotos.length} foto${d.fotos.length===1?'':'s'}</figcaption></figure>`;
     const hist=VIS.map(([k,a])=>{const r=vd(it,k).rate;return `V${k[1]} <b>${r===null?'–':r}</b>`}).join(' · ');
     html+=`<article class="card ${cls}" id="c-${it.id}"><div class="num">${it.n}</div><div>
-      <div class="top"><h2>${esc(it.el)}</h2><span class="tag ${esc(it.sev)}">${esc(it.sev)}</span><span class="tag">${esc(it.resp)}</span>${it.cla?`<span class="tag">${esc(it.cla)}</span>`:''}</div>
-      <div class="body"><div class="ph">${ref}${fotos}${add}</div>
+      <div class="top"><h2>${esc(it.el)}</h2><span class="tag ${esc(it.sev)}">${esc(it.sev)}</span><span class="tag">${esc(it.resp)}</span>${it.cla?`<span class="tag">${esc(it.cla)}</span>`:''}${it.ft?`<button class="refchip" data-zoom="${it.id}" data-i="-1">Ver referencial ${esc(it.ft)}</button>`:''}</div>
+      <div class="body"><div class="ph">${fotos}${add}</div>
       <div class="txt">${it.obs?`<p><b>Observación.</b> ${esc(it.obs)}</p>`:''}${it.rec?`<p><b>Recomendación.</b> ${esc(it.rec)}</p>`:''}
       <span class="lbl">Valoración · ${esc(vname)} (0 = muy mal, 5 = excelente)</span><div class="rate" data-id="${it.id}">${[0,1,2,3,4,5].map(n=>`<button data-r="${n}" style="--c:${RC[n]}" aria-pressed="${d.rate===n}">${n}</button>`).join('')}</div>
       <p class="hist">Evolución: ${hist}</p>
@@ -177,6 +192,7 @@ function render(){
 function summary(){
   const A=all();let obs=0,lev=0,pend=0,fotos=0,sum=0,nr=0;
   for(const it of A){const d=vd(it);if(it.sev!=='Ninguna'){obs++;if(d.lev==='Levantado')lev++;if(d.lev==='Pendiente')pend++}fotos+=d.fotos.length;if(d.rate!==null){sum+=d.rate;nr++}}
+  for(const a of new Set(A.map(i=>i.amb)))fotos+=vd({id:ambKey(a),sev:'Ninguna'}).fotos.length;
   document.getElementById('sum').innerHTML=`<div><b>${A.length}</b><span>elementos</span></div><div><b>${nr?(sum/nr).toFixed(1):'–'}</b><span>valoración media (${nr} valorados)</span></div><div class="r"><b>${pend}</b><span>pendientes</span></div><div class="g"><b>${lev}</b><span>levantadas</span></div><div><b>${fotos}</b><span>fotos de esta visita</span></div>`;
   document.getElementById('prog').style.width=(obs?lev/obs*100:0)+'%';
 }
@@ -199,8 +215,10 @@ list.addEventListener('click',e=>{
   if(di){const id=di.dataset.delitem;if(!confirm('¿Eliminar este elemento y sus fotos?'))return;
     custom=custom.filter(c=>c.id!==id);delete S[id];fillAmb();render();
     run('Eliminando…',()=>post({op:'delExtra',id}));return}
+  const za=e.target.closest('[data-za]');if(za){zoomAmb(za.dataset.za,za.dataset.k,za.dataset.i);return}
   const z=e.target.closest('[data-zoom]');if(z)zoom(z.dataset.zoom,+z.dataset.i);
 });
+list.addEventListener('toggle',e=>{const k=e.target.dataset?.g;if(!k)return;e.target.open?closedG.delete(k):closedG.add(k)},true);
 const timers={};
 list.addEventListener('input',e=>{const id=e.target.dataset.note;if(!id)return;const v=V,val=e.target.value;localPatch(id,v,{nota:val});clearTimeout(timers[id]);timers[id]=setTimeout(()=>run('Guardando…',()=>post({op:'patch',id,visit:v,patch:{nota:val}})),700)});
 
@@ -224,10 +242,16 @@ for(const i of ['fileCam','fileGal'])document.getElementById(i).addEventListener
 
 const lb=document.getElementById('lb');
 const lb1=document.getElementById('lb1'),lb2=document.getElementById('lb2'),lbc1=document.getElementById('lbc1'),lbc2=document.getElementById('lbc2');
+function showLb(a,ac,b,bc){lb1.src=a||'';lbc1.textContent=ac;lb2.src=b||'';lbc2.textContent=bc||'';lb.classList.toggle('one',!b);lb.classList.add('on');document.getElementById('lbx').focus()}
+function zoomAmb(k,kind,i){
+  const amb=[...new Set(all().map(x=>x.amb))].find(a=>ambKey(a)===k),refs=refsOf(amb),fs=vd({id:k,sev:'Ninguna'}).fotos,vn=VIS.find(x=>x[0]===V)[2];
+  if(kind==='r'){const f=fs[0];showLb(`fotos/${i}.jpg`,'Referencial · '+i,f&&fotoUrl(f.n),f&&`${vn} · ${f.f}`)}
+  else{const f=fs[+i],r=refs[0];showLb(fotoUrl(f.n),`${vn} · ${f.f}`,r&&`fotos/${r}.jpg`,r&&'Referencial · '+r)}
+}
 function zoom(id,i){const it=all().find(x=>x.id===id),d=vd(it),f=d.fotos[i<0?0:i];
   lb1.src=it.ft?`fotos/${it.ft}.jpg`:'';lbc1.textContent='Referencial'+(it.ft?' · '+it.ft:' · no hay');
   lb2.src=f?fotoUrl(f.n):'';lbc2.textContent=f?`${VIS.find(x=>x[0]===V)[2]} · ${f.f}`:'Aún sin foto en esta visita';
-  lb.classList.add('on');document.getElementById('lbx').focus()}
+  lb.classList.remove('one');lb.classList.add('on');document.getElementById('lbx').focus()}
 document.getElementById('lbx').addEventListener('click',()=>lb.classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 const dlg=document.getElementById('dlg');
