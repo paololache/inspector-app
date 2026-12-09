@@ -171,12 +171,13 @@ function render(){
     if(fl&&d.lev!==fl)continue;
     if(it.amb!==prev){html+=`<h3 class="room">${esc(it.amb)}</h3>`+galeria(it.amb,vname);prev=it.amb}
     const cls=d.lev==='Levantado'?'done':(d.lev==='Pendiente'?'pend':'');
+    const ref=it.ft?`<figure class="pf"><button class="im" data-zoom="${it.id}" data-i="-1"><img src="fotos/${esc(it.ft)}.jpg" alt="Foto referencial ${esc(it.el)}" loading="lazy"></button><figcaption>Referencial · ${esc(it.ft)}</figcaption></figure>`:`<figure class="pf"><div class="im"><span class="small">Sin referencial</span></div><figcaption>Agregado en visita</figcaption></figure>`;
     const fotos=d.fotos.map((f,i)=>`<figure class="pf"><button class="im" data-zoom="${it.id}" data-i="${i}"><img src="${fotoUrl(f.n)}" alt="Foto ${i+1} de ${esc(it.el)}" loading="lazy"></button><button class="del" data-del="${it.id}" data-n="${esc(f.n)}" aria-label="Quitar foto ${i+1}">×</button><figcaption>${esc(f.f)}</figcaption></figure>`).join('');
     const add=`<figure class="pf"><div class="im addph"><button data-shot="cam" data-id="${it.id}">Cámara</button><button data-shot="gal" data-id="${it.id}">Galería</button></div><figcaption>${esc(vname)} · ${d.fotos.length} foto${d.fotos.length===1?'':'s'}</figcaption></figure>`;
     const hist=VIS.map(([k,a])=>{const r=vd(it,k).rate;return `V${k[1]} <b>${r===null?'–':r}</b>`}).join(' · ');
     html+=`<article class="card ${cls}" id="c-${it.id}"><div class="num">${it.n}</div><div>
-      <div class="top"><h2>${esc(it.el)}</h2><span class="tag ${esc(it.sev)}">${esc(it.sev)}</span><span class="tag">${esc(it.resp)}</span>${it.cla?`<span class="tag">${esc(it.cla)}</span>`:''}${it.ft?`<button class="refchip" data-zoom="${it.id}" data-i="-1">Ver referencial ${esc(it.ft)}</button>`:''}</div>
-      <div class="body"><div class="ph">${fotos}${add}</div>
+      <div class="top"><h2>${esc(it.el)}</h2><span class="tag ${esc(it.sev)}">${esc(it.sev)}</span><span class="tag">${esc(it.resp)}</span>${it.cla?`<span class="tag">${esc(it.cla)}</span>`:''}</div>
+      <div class="body"><div class="ph">${ref}${fotos}${add}</div>
       <div class="txt">${it.obs?`<p><b>Observación.</b> ${esc(it.obs)}</p>`:''}${it.rec?`<p><b>Recomendación.</b> ${esc(it.rec)}</p>`:''}
       <span class="lbl">Valoración · ${esc(vname)} (0 = muy mal, 5 = excelente)</span><div class="rate" data-id="${it.id}">${[0,1,2,3,4,5].map(n=>`<button data-r="${n}" style="--c:${RC[n]}" aria-pressed="${d.rate===n}">${n}</button>`).join('')}</div>
       <p class="hist">Evolución: ${hist}</p>
