@@ -11,10 +11,11 @@
           ],
           "rate": 1,
           "est": "Malo",
-          "lev": "Levantado"
+          "lev": "Levantado",
+          "nota": "Piso l"
         }
       },
-      "t": 1796848119502
+      "t": 1796848129644
     },
     "i02": {
       "v": {
