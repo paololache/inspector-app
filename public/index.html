@@ -41,13 +41,24 @@ button.pri{background:var(--ink);color:var(--bg)}
 .tag{font-size:13px;padding:2px 8px;border-radius:3px;background:var(--soft);white-space:nowrap}
 .tag.Moderada,.tag.Alta{background:var(--red);color:#fff}.tag.Leve{background:light-dark(#fff1c2,#4a3a00)}
 .body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:12px}
-.ph{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ph figure{margin:0}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;align-content:start}
+.pf{margin:0;position:relative}
 .ph .im{aspect-ratio:3/4;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:3px;cursor:zoom-in;border:0;padding:0;width:100%;min-height:0}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph figcaption{font-size:13px;color:var(--mut);margin-top:4px}
-.shot{flex-direction:column;gap:6px;cursor:pointer;border:2px dashed var(--line)!important;color:var(--mut);font-size:14px;text-align:center;padding:8px}
-.shot svg{width:34px;height:34px}
+.ph figcaption{font-size:12px;color:var(--mut);margin-top:4px}
+.del{position:absolute;top:4px;right:4px;width:34px;min-height:34px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:20px;line-height:1}
+.addph{flex-direction:column;gap:6px;cursor:default!important;border:2px dashed var(--line)!important;padding:6px!important}
+.addph button{min-height:44px;width:100%;padding:6px;font-size:14px}
+.vt{display:flex;gap:0;width:100%}
+.vt button{flex:1;border-radius:0;border-color:var(--ink);font-weight:600;line-height:1.2;padding:6px 8px}
+.vt button small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.vt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rate{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0 10px}
+.rate button{padding:6px 0;font-weight:700;border-color:var(--line);font-variant-numeric:tabular-nums}
+.rate button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.hist{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hist b{color:var(--ink)}
+.dng{border-color:var(--red);color:var(--red)}
 .txt p{margin:0 0 8px;font-size:15px}.txt b{font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .seg button{font-weight:500;border-color:var(--line);padding:8px 12px}
@@ -68,27 +79,28 @@ dialog{border:3px solid var(--ink);background:var(--bg);color:var(--ink);max-wid
 dialog label{display:block;margin:10px 0 4px;font-size:14px;font-weight:600}
 dialog input,dialog select,dialog textarea{width:100%}
 .warn{background:var(--red);color:#fff;padding:8px 12px;font-size:14px;display:none}
-@media(max-width:760px){.body{grid-template-columns:1fr}.card{grid-template-columns:44px minmax(0,1fr);gap:0 10px}.num{font-size:30px}#lb.on{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+@media(max-width:760px){.body{grid-template-columns:1fr}.ph{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.card{grid-template-columns:44px minmax(0,1fr);gap:0 10px}.num{font-size:30px}#lb.on{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style></head><body>
 <div class="warn" id="warn">No se pudo conectar con el guardado: los cambios no se conservarán. Revisa la conexión y recarga.</div>
 <header class="band">
 <h1>Inspección de salida del departamento</h1>
-<p class="sub">Lista de observaciones por ambiente. Compara la foto referencial con la actual, marca el estado y si la observación quedó levantada. Todo se guarda solo.</p>
+<p class="sub">Lista de observaciones por ambiente en tres visitas: inicial, posterior al trabajo y final. En cada una valora de 0 a 5, marca el estado, anota y agrega o quita fotos (son opcionales). Todo se guarda solo.</p>
 <div class="sum" id="sum"></div>
 <div class="bar"><i id="prog"></i></div>
 </header>
 <div class="filters">
+<div class="vt" id="vt" role="group" aria-label="Visita"></div>
 <select id="fAmb" aria-label="Ambiente"><option value="">Todos los ambientes</option></select>
 <select id="fSev" aria-label="Severidad"><option value="">Toda severidad</option><option value="obs">Con observación</option><option>Moderada</option><option>Leve</option><option>Ninguna</option></select>
 <select id="fLev" aria-label="Levantamiento"><option value="">Todo</option><option>Pendiente</option><option>Levantado</option><option>En discusión</option></select>
-<button id="add" class="pri">+ Agregar observación</button>
+<button id="add" class="pri">+ Agregar sección / elemento</button>
 <span class="status" id="st">Conectando…</span>
 </div>
 <main class="list" id="list"></main>
 <div id="lb" role="dialog" aria-label="Comparar fotos"><figure><figcaption id="lbc1"></figcaption><img id="lb1" alt=""></figure><figure><figcaption id="lbc2"></figcaption><img id="lb2" alt=""></figure><button id="lbx">Cerrar</button></div>
 <dialog id="dlg"><form id="frm" method="dialog">
-<h2 style="margin:0;font-size:22px">Nueva observación</h2>
+<h2 style="margin:0;font-size:22px">Agregar elemento</h2><p class="small" style="margin:6px 0 0">Elige un ambiente existente o escribe uno nuevo para crear una sección.</p>
 <label for="nAmb">Ambiente</label><input type="text" id="nAmb" list="ambs" required><datalist id="ambs"></datalist>
 <label for="nEl">Elemento</label><input type="text" id="nEl" required>
 <label for="nObs">Observación</label><textarea id="nObs"></textarea>
@@ -96,54 +108,30 @@ dialog input,dialog select,dialog textarea{width:100%}
 <label for="nRes">Responsable sugerido</label><select id="nRes"><option>Inquilino</option><option>Propietario</option><option>A definir</option></select>
 <div class="foot" style="margin-top:16px"><button type="submit" class="pri">Guardar</button><button type="button" id="dlgx">Cancelar</button></div>
 </form></dialog>
-<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden>
 <script>
 {
 const BASE = [["Sala-comedor", "Piso laminado: tablones con brillo distinto", "F20", "Regular", "Un tablón al centro de la sala (y otro cerca de la ventana, F21) tiene un acabado brillante distinto al resto. Puede ser una pieza reemplazada, laca o un abrillantador de limpieza.", "Leve", "A verificar con acta de entrada", "Probar limpieza con limpiador neutro para quitar el brillo. Si es una pieza reemplazada antes del contrato, dejarlo anotado. Si apareció durante el alquiler, reemplazar la pieza con el mismo modelo.", "A definir"], ["Sala-comedor", "Panel de TV: abertura con caja eléctrica expuesta", "F21", "Regular", "Abertura rectangular en el panel de madera con caja de paso y cables a la vista, propia de la instalación del TV.", "Leve", "Uso normal", "Colocar tapa ciega en la caja eléctrica y ordenar o retirar cables sobrantes. Confirmar si la abertura existía al recibir el inmueble.", "A definir"], ["Sala-comedor", "Paredes y pintura", "F10", "Bueno", "Sin manchas, fisuras ni golpes visibles en las fotos.", "Ninguna", "Uso normal", "Revisar de cerca huellas de muebles o roces y retocar solo si es puntual.", "Propietario"], ["Sala-comedor", "Repisas flotantes oscuras y perchero", "F19", "Bueno", "Repisas en buen estado y bien fijadas a la vista.", "Ninguna", "A verificar con acta de entrada", "Si son del inquilino y se retiran, resanar y pintar los agujeros de anclaje. Si son del inmueble, se quedan.", "A definir"], ["Sala-comedor", "Cortinas enrollables", "F20", "Bueno", "Telas sin manchas visibles.", "Ninguna", "Uso normal", "Probar subida y bajada completa y el mecanismo de cadena.", "Propietario"], ["Sala-comedor", "Luminarias", "F10", "Bueno", "Plafón y colgante encienden.", "Ninguna", "Uso normal", "Verificar que todos los focos funcionen al entregar.", "Inquilino"], ["Pasillo / acceso", "Puerta interior: agujero en la hoja", "F09", "Regular", "Agujero pequeño en la parte alta de la hoja, probablemente de un gancho, tope o colgador retirado.", "Leve", "Daño imputable (si no existía)", "Rellenar con masilla para madera, lijar y retocar con esmalte del mismo color.", "Inquilino"], ["Pasillo / acceso", "Intercomunicador Fermax", "F03", "Bueno", "Equipo completo, cable con forro plástico. Carcasa con suciedad leve.", "Leve", "Limpieza", "Limpiar la carcasa y probar llamada y apertura de puerta con portería.", "Inquilino"], ["Pasillo / acceso", "Piso y perfil de transición", "F18", "Bueno", "Piso parejo. Revisar fijación del perfil/zócalo lateral.", "Leve", "Uso normal", "Volver a fijar el perfil si está suelto.", "Propietario"], ["Pasillo / acceso", "Puerta de dormitorio con pomo", "F17", "Bueno", "Hoja, bisagras y pomo en buen estado a la vista.", "Ninguna", "Uso normal", "Probar cierre y seguro. Entregar llaves.", "Inquilino"], ["Cocina", "Muebles bajos: puertas de melamina", "F06", "Regular", "Canto de una puerta con desgaste o despostillado leve en el borde.", "Leve", "Desgaste normal", "Volver a pegar el tapacanto o colocar uno nuevo del mismo tono.", "Propietario"], ["Cocina", "Tablero de granito", "F06", "Bueno", "Sin fisuras ni despostillados visibles.", "Ninguna", "Uso normal", "Limpieza final.", "Inquilino"], ["Cocina", "Horno empotrado FDV", "F07", "Bueno", "Vidrio y perillas completos.", "Ninguna", "Limpieza", "Probar encendido, termostato y luz. Limpiar el interior y las bandejas antes de entregar.", "Inquilino"], ["Cocina", "Gabinete alto blanco", "F04", "Bueno", "Puertas alineadas, sin golpes.", "Ninguna", "Uso normal", "Verificar bisagras y regular si alguna puerta cae.", "Propietario"], ["Lavandería", "Lavadero: sello con cerámica", "F05", "Regular", "Junta de silicona entre el lavadero y la cerámica con suciedad u hongo oscuro. Fraguas del piso con manchas.", "Leve", "Limpieza / mantenimiento", "Limpiar a fondo. Si el sello no queda limpio, retirarlo y volver a sellar con silicona antihongos.", "A definir"], ["Lavandería", "Grifo y desagüe del lavadero", "F05", "Bueno", "Grifería y trampa completas.", "Ninguna", "Uso normal", "Abrir y verificar que no gotee y que el desagüe corra.", "Propietario"], ["Lavandería", "Tendedero extensible de pared", "F00", "Bueno", "Estructura completa, sin óxido visible.", "Ninguna", "Uso normal", "Verificar fijación a la pared.", "Propietario"], ["Lavandería", "Terma eléctrica y su interruptor", "F01", "Bueno", "Terma con funda protectora e interruptor termomagnético propio.", "Ninguna", "Uso normal", "Verificar que calienta y que no hay fugas. Recomendar purga/mantenimiento anual.", "Propietario"], ["Lavandería", "Tablero eléctrico Schneider", "F02", "Bueno", "11 interruptores rotulados, tapa completa, señalética de riesgo eléctrico.", "Ninguna", "Uso normal", "Presionar el botón de prueba del diferencial, si tiene. Dejar todos los circuitos encendidos.", "Propietario"], ["Baño", "Inodoro", "F11", "Bueno", "Completo, con tapa y asiento.", "Ninguna", "Uso normal", "Probar descarga y verificar que no haya fugas en la base ni en la llave de paso.", "Propietario"], ["Baño", "Lavatorio y tablero de mármol", "F11", "Bueno", "Sin fisuras visibles.", "Ninguna", "Limpieza", "Limpieza final. Verificar desagüe y grifería.", "Inquilino"], ["Baño", "Espejo, extractor y repisas", "F11", "Bueno", "Espejo con marco completo. Extractor con rejilla.", "Ninguna", "Limpieza", "Limpiar la rejilla del extractor y probar que funcione.", "Inquilino"], ["Baño", "Ducha y mampara de vidrio", "F12", "Bueno", "Mampara fija, cabezal de lluvia y canastilla completos.", "Leve", "Limpieza", "Quitar sarro del vidrio y del cabezal. Verificar fijación de la mampara y sello inferior.", "Inquilino"], ["Dormitorio 2", "Pared: agujeros de tarugos", "F13", "Regular", "Unos 4 o 5 agujeros pequeños sobre el tomacorriente, de soportes retirados.", "Leve", "Daño imputable", "Retirar tarugos, resanar con masilla, lijar y retocar. La pared tiene papel texturado: el retoque puede notarse.", "Inquilino"], ["Dormitorio 2", "Cable suelto desde tomacorriente", "F13", "Regular", "Cable blanco conectado y colgando por la pared.", "Leve", "Daño imputable", "Retirar el cable o extensión si es del inquilino. Si es del inmueble, fijarlo con canaleta.", "Inquilino"], ["Dormitorio 2", "Velador flotante y cortina romana", "F13", "Bueno", "Velador fijo. Cortina completa.", "Ninguna", "Uso normal", "Probar el mecanismo de la cortina.", "Propietario"], ["Dormitorio 3", "Cable suelto en el piso", "F15", "Regular", "Cable enrollado en el piso, conectado al tomacorriente.", "Leve", "Daño imputable", "Retirar el cable si es del inquilino.", "Inquilino"], ["Dormitorio 3", "Piso: tablón con mancha", "F15", "Regular", "Un tablón cerca del centro con tono más oscuro.", "Leve", "A verificar con acta de entrada", "Limpiar. Si la mancha sigue, revisar si es humedad y evaluar el reemplazo de la pieza.", "A definir"], ["Dormitorio principal", "Clóset: interior, repisas y barras", "F14", "Bueno", "Repisas y barras completas. Hay rieles, pero las puertas no aparecen en la foto.", "Ninguna", "A verificar", "Confirmar que las puertas estén instaladas y corran bien sobre los rieles.", "A definir"], ["Dormitorio principal", "Clóset: revestimiento desprendido en esquina alta", "F16", "Malo", "El revestimiento interior se despegó en la esquina superior del clóset.", "Moderada", "Desgaste normal (verificar humedad)", "Revisar si hay humedad en el muro. Si está seco, volver a pegar con adhesivo de contacto. Si hay humedad, tratar la causa primero.", "Propietario"], ["Estudio", "Repisas empotradas: agujero en panel lateral", "F08", "Bueno", "Agujero pequeño en el panel lateral (pasacable o tarugo).", "Leve", "A verificar con acta de entrada", "Colocar un tapón o una tapa pasacable del mismo color.", "A definir"]];
 const ESTADOS=['Bueno','Regular','Malo'], LEV=['Pendiente','Levantado','En discusión'];
+const VIS=[['v1','Visita 1','Inicial'],['v2','Visita 2','Tras el trabajo'],['v3','Visita 3','Final']];
+const RC=['#b3001f','#d03a0a','#b86e00','#7a7f00','#3f8f2f','#0a7d3b'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const items=BASE.map((r,i)=>({id:'i'+String(i+1).padStart(2,'0'),n:i+1,amb:r[0],el:r[1],ft:r[2],est:r[3],obs:r[4],sev:r[5],cla:r[6],rec:r[7],resp:r[8]}));
-let S={}, custom=[], target=null;
+const items=BASE.map((r,i)=>({id:'i'+String(i+1).padStart(2,'0'),amb:r[0],el:r[1],ft:r[2],est:r[3],obs:r[4],sev:r[5],cla:r[6],rec:r[7],resp:r[8]}));
+let S={}, custom=[], V=localStorage.getItem('insp-v')||'v1', target=null, pendientes=0;
+if(!VIS.some(v=>v[0]===V))V='v1';
 const st=document.getElementById('st'), list=document.getElementById('list');
+const fAmb=document.getElementById('fAmb'),fSev=document.getElementById('fSev'),fLev=document.getElementById('fLev');
 const now=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
-function all(){return items.concat(custom.map((c,k)=>({...c,n:items.length+k+1})))}
-function state(it){const s=S[it.id]||{};return {est:s.est||it.est,lev:s.lev||(it.sev==='Ninguna'?'No requiere':'Pendiente'),nota:s.nota||'',foto:s.foto||'',fecha:s.fecha||''}}
-function svgCam(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>'}
-function render(){
-  const fa=fAmb.value,fs=fSev.value,fl=fLev.value;let html='',prev='';
-  for(const it of all()){
-    const s=state(it);
-    if(fa&&it.amb!==fa)continue;
-    if(fs==='obs'&&it.sev==='Ninguna')continue; if(fs&&fs!=='obs'&&it.sev!==fs)continue;
-    if(fl&&s.lev!==fl)continue;
-    if(it.amb!==prev){html+=`<h3 class="room">${esc(it.amb)}</h3>`;prev=it.amb}
-    const cls=s.lev==='Levantado'?'done':(s.lev==='Pendiente'?'pend':'');
-    const ref=it.ft?`<button class="im" data-zoom="${it.id}"><img src="fotos/${esc(it.ft)}.jpg" alt="Foto referencial ${esc(it.el)}" loading="lazy"></button><figcaption>Referencial · ${esc(it.ft)}</figcaption>`:`<div class="im"><span class="small">Sin foto referencial</span></div><figcaption>Agregada en visita</figcaption>`;
-    const act=s.foto?`<button class="im" data-zoom="${it.id}"><img src="${fotoUrl(s.foto)}" alt="Foto actual ${esc(it.el)}" loading="lazy"></button><figcaption>Actual · ${esc(s.fecha)} · <a href="#" data-shot="${it.id}">cambiar</a></figcaption>`:`<button class="im shot" data-shot="${it.id}">${svgCam()}Tomar o subir foto actual</button><figcaption>Actual · pendiente</figcaption>`;
-    html+=`<article class="card ${cls}" id="c-${it.id}"><div class="num">${it.n}</div><div>
-      <div class="top"><h2>${esc(it.el)}</h2><span class="tag ${esc(it.sev)}">${esc(it.sev)}</span><span class="tag">${esc(it.resp)}</span>${it.cla?`<span class="tag">${esc(it.cla)}</span>`:''}</div>
-      <div class="body"><div class="ph"><figure>${ref}</figure><figure>${act}</figure></div>
-      <div class="txt">${it.obs?`<p><b>Observación.</b> ${esc(it.obs)}</p>`:''}${it.rec?`<p><b>Recomendación.</b> ${esc(it.rec)}</p>`:''}
-      <span class="lbl">Estado actual</span><div class="seg" data-f="est" data-id="${it.id}">${ESTADOS.map(e=>`<button data-v="${e}" aria-pressed="${s.est===e}">${e}</button>`).join('')}</div>
-      ${it.sev!=='Ninguna'||S[it.id]?.lev?`<span class="lbl">Levantamiento</span><div class="seg lv" data-f="lev" data-id="${it.id}">${LEV.map(e=>`<button data-v="${e}" aria-pressed="${s.lev===e}">${e}</button>`).join('')}</div>`:''}
-      <label class="lbl" for="n-${it.id}">Notas de la visita</label><textarea id="n-${it.id}" data-note="${it.id}" placeholder="Qué se encontró hoy, acuerdos, costo…">${esc(s.nota)}</textarea>
-      </div></div></div></article>`;
-  }
-  list.innerHTML=html||'<p class="small" style="padding:30px 0">Nada coincide con los filtros.</p>';
-  summary();
-}
-function summary(){
-  const A=all();let obs=0,lev=0,pend=0,fotos=0;
-  for(const it of A){const s=state(it);if(it.sev!=='Ninguna'){obs++;if(s.lev==='Levantado')lev++;if(s.lev==='Pendiente')pend++}if(s.foto)fotos++}
-  document.getElementById('sum').innerHTML=`<div><b>${A.length}</b><span>elementos</span></div><div><b>${obs}</b><span>con observación</span></div><div class="r"><b>${pend}</b><span>pendientes</span></div><div class="g"><b>${lev}</b><span>levantadas</span></div><div><b>${fotos}</b><span>fotos actuales</span></div>`;
-  document.getElementById('prog').style.width=(obs?lev/obs*100:0)+'%';
-}
-function fillAmb(){const a=[...new Set(all().map(i=>i.amb))];const v=fAmb.value;fAmb.innerHTML='<option value="">Todos los ambientes</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');fAmb.value=v;document.getElementById('ambs').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('')}
+// Todos los elementos, agrupados por ambiente (las secciones nuevas quedan al final)
+function all(){const b=items.concat(custom);const order=[...new Set(b.map(i=>i.amb))];return order.flatMap(a=>b.filter(i=>i.amb===a)).map((it,k)=>({...it,n:k+1}))}
+function vd(it,v=V){const d=S[it.id]?.v?.[v]||{};
+  return {est:d.est||(v==='v1'?it.est:''),rate:Number.isInteger(d.rate)?d.rate:null,lev:d.lev||(it.sev==='Ninguna'?'No requiere':'Pendiente'),nota:d.nota||'',fotos:d.fotos||[]}}
+function localPatch(id,v,p){const s=S[id]=S[id]||{v:{}};s.v=s.v||{};s.v[v]={fotos:[],...(s.v[v]||{}),...p}}
 const PW_KEY='insp-pw';
 const getPw=()=>localStorage.getItem(PW_KEY)||'';
 const fotoUrl=n=>'/api/foto?name='+encodeURIComponent(n)+'&k='+encodeURIComponent(getPw());
 async function api(path,opt={}){
-  for(let intento=0;intento<2;intento++){
+  for(let i=0;i<2;i++){
     const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),'x-app-password':getPw()}});
     if(r.status===401){const p=prompt('Contraseña de la inspección:');if(p===null)throw new Error('Sin contraseña');localStorage.setItem(PW_KEY,p.trim());continue}
     if(!r.ok){let m='Error '+r.status;try{m=(await r.json()).error||m}catch{}throw new Error(m)}
@@ -151,48 +139,95 @@ async function api(path,opt={}){
   }
   throw new Error('Contraseña incorrecta');
 }
-let pendientes=0;
-async function save(id,patch){
-  S[id]={...(S[id]||{}),...patch,t:Date.now()};
-  pendientes++;st.textContent='Guardando…';
-  try{
-    await api('/api/datos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'patch',id,patch})});
-    st.textContent='Guardado '+now().slice(11);
-  }catch(e){st.textContent='No se pudo guardar: '+e.message;console.log(e)}
-  finally{pendientes--}
+const post=(body)=>api('/api/datos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function run(label,fn){pendientes++;st.textContent=label;try{await fn();st.textContent='Guardado '+now().slice(11)}catch(e){st.textContent='No se pudo guardar: '+e.message;console.log(e)}finally{pendientes--}}
+function save(id,patch){const v=V;localPatch(id,v,patch);return run('Guardando…',()=>post({op:'patch',id,visit:v,patch}))}
+async function cargar(){const d=await (await api('/api/datos')).json();S=d.items||{};custom=(d.extra||[]).slice().sort((a,b)=>a.id<b.id?-1:1)}
+
+function visitTabs(){document.getElementById('vt').innerHTML=VIS.map(([k,a,b])=>`<button data-vis="${k}" aria-pressed="${V===k}">${a}<small>${b}</small></button>`).join('')}
+function render(){
+  const fa=fAmb.value,fs=fSev.value,fl=fLev.value;let html='',prev='';visitTabs();
+  const vname=VIS.find(x=>x[0]===V)[1];
+  for(const it of all()){
+    const d=vd(it);
+    if(fa&&it.amb!==fa)continue;
+    if(fs==='obs'&&it.sev==='Ninguna')continue; if(fs&&fs!=='obs'&&it.sev!==fs)continue;
+    if(fl&&d.lev!==fl)continue;
+    if(it.amb!==prev){html+=`<h3 class="room">${esc(it.amb)}</h3>`;prev=it.amb}
+    const cls=d.lev==='Levantado'?'done':(d.lev==='Pendiente'?'pend':'');
+    const ref=it.ft?`<figure class="pf"><button class="im" data-zoom="${it.id}" data-i="-1"><img src="fotos/${esc(it.ft)}.jpg" alt="Foto referencial ${esc(it.el)}" loading="lazy"></button><figcaption>Referencial · ${esc(it.ft)}</figcaption></figure>`:`<figure class="pf"><div class="im"><span class="small">Sin referencial</span></div><figcaption>Agregado en visita</figcaption></figure>`;
+    const fotos=d.fotos.map((f,i)=>`<figure class="pf"><button class="im" data-zoom="${it.id}" data-i="${i}"><img src="${fotoUrl(f.n)}" alt="Foto ${i+1} de ${esc(it.el)}" loading="lazy"></button><button class="del" data-del="${it.id}" data-n="${esc(f.n)}" aria-label="Quitar foto ${i+1}">×</button><figcaption>${esc(f.f)}</figcaption></figure>`).join('');
+    const add=`<figure class="pf"><div class="im addph"><button data-shot="cam" data-id="${it.id}">Cámara</button><button data-shot="gal" data-id="${it.id}">Galería</button></div><figcaption>${esc(vname)} · ${d.fotos.length} foto${d.fotos.length===1?'':'s'}</figcaption></figure>`;
+    const hist=VIS.map(([k,a])=>{const r=vd(it,k).rate;return `V${k[1]} <b>${r===null?'–':r}</b>`}).join(' · ');
+    html+=`<article class="card ${cls}" id="c-${it.id}"><div class="num">${it.n}</div><div>
+      <div class="top"><h2>${esc(it.el)}</h2><span class="tag ${esc(it.sev)}">${esc(it.sev)}</span><span class="tag">${esc(it.resp)}</span>${it.cla?`<span class="tag">${esc(it.cla)}</span>`:''}</div>
+      <div class="body"><div class="ph">${ref}${fotos}${add}</div>
+      <div class="txt">${it.obs?`<p><b>Observación.</b> ${esc(it.obs)}</p>`:''}${it.rec?`<p><b>Recomendación.</b> ${esc(it.rec)}</p>`:''}
+      <span class="lbl">Valoración · ${esc(vname)} (0 = muy mal, 5 = excelente)</span><div class="rate" data-id="${it.id}">${[0,1,2,3,4,5].map(n=>`<button data-r="${n}" style="--c:${RC[n]}" aria-pressed="${d.rate===n}">${n}</button>`).join('')}</div>
+      <p class="hist">Evolución: ${hist}</p>
+      <span class="lbl">Estado</span><div class="seg" data-f="est" data-id="${it.id}">${ESTADOS.map(e=>`<button data-v="${e}" aria-pressed="${d.est===e}">${e}</button>`).join('')}</div>
+      ${it.sev!=='Ninguna'||S[it.id]?.v?.[V]?.lev?`<span class="lbl">Levantamiento</span><div class="seg lv" data-f="lev" data-id="${it.id}">${LEV.map(e=>`<button data-v="${e}" aria-pressed="${d.lev===e}">${e}</button>`).join('')}</div>`:''}
+      <label class="lbl" for="n-${it.id}">Notas · ${esc(vname)}</label><textarea id="n-${it.id}" data-note="${it.id}" placeholder="Qué se encontró, acuerdos, costo…">${esc(d.nota)}</textarea>
+      ${it.id[0]==='x'?`<div class="foot"><button class="dng" data-delitem="${it.id}">Eliminar este elemento</button></div>`:''}
+      </div></div></div></article>`;
+  }
+  list.innerHTML=html||'<p class="small" style="padding:30px 0">Nada coincide con los filtros.</p>';
+  summary();
 }
-async function cargar(){
-  const r=await api('/api/datos');const d=await r.json();
-  S=d.items||{};custom=(d.extra||[]).slice().sort((a,b)=>a.id<b.id?-1:1);
+function summary(){
+  const A=all();let obs=0,lev=0,pend=0,fotos=0,sum=0,nr=0;
+  for(const it of A){const d=vd(it);if(it.sev!=='Ninguna'){obs++;if(d.lev==='Levantado')lev++;if(d.lev==='Pendiente')pend++}fotos+=d.fotos.length;if(d.rate!==null){sum+=d.rate;nr++}}
+  document.getElementById('sum').innerHTML=`<div><b>${A.length}</b><span>elementos</span></div><div><b>${nr?(sum/nr).toFixed(1):'–'}</b><span>valoración media (${nr} valorados)</span></div><div class="r"><b>${pend}</b><span>pendientes</span></div><div class="g"><b>${lev}</b><span>levantadas</span></div><div><b>${fotos}</b><span>fotos de esta visita</span></div>`;
+  document.getElementById('prog').style.width=(obs?lev/obs*100:0)+'%';
 }
-const fAmb=document.getElementById('fAmb'),fSev=document.getElementById('fSev'),fLev=document.getElementById('fLev');
+function fillAmb(){const a=[...new Set(all().map(i=>i.amb))];const v=fAmb.value;fAmb.innerHTML='<option value="">Todos los ambientes</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');fAmb.value=v;document.getElementById('ambs').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('')}
 [fAmb,fSev,fLev].forEach(x=>x.addEventListener('change',render));
+document.getElementById('vt').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;V=b.dataset.vis;localStorage.setItem('insp-v',V);render()});
 list.addEventListener('click',e=>{
+  const r=e.target.closest('.rate button');
+  if(r){const id=r.parentElement.dataset.id,n=+r.dataset.r,cur=vd(all().find(x=>x.id===id)).rate;save(id,{rate:cur===n?null:n});render();return}
   const b=e.target.closest('.seg button');
   if(b){const g=b.parentElement;save(g.dataset.id,{[g.dataset.f]:b.dataset.v});render();return}
   const sh=e.target.closest('[data-shot]');
-  if(sh){e.preventDefault();target=sh.dataset.shot;document.getElementById('file').click();return}
-  const z=e.target.closest('[data-zoom]');if(z)zoom(z.dataset.zoom);
+  if(sh){target=sh.dataset.id;document.getElementById(sh.dataset.shot==='cam'?'fileCam':'fileGal').click();return}
+  const dl=e.target.closest('[data-del]');
+  if(dl){if(!confirm('¿Quitar esta foto? Se borra también del repositorio.'))return;
+    const id=dl.dataset.del,n=dl.dataset.n,v=V;
+    localPatch(id,v,{fotos:(S[id].v[v].fotos||[]).filter(f=>f.n!==n)});render();
+    run('Quitando foto…',()=>post({op:'delFoto',id,visit:v,name:n}));return}
+  const di=e.target.closest('[data-delitem]');
+  if(di){const id=di.dataset.delitem;if(!confirm('¿Eliminar este elemento y sus fotos?'))return;
+    custom=custom.filter(c=>c.id!==id);delete S[id];fillAmb();render();
+    run('Eliminando…',()=>post({op:'delExtra',id}));return}
+  const z=e.target.closest('[data-zoom]');if(z)zoom(z.dataset.zoom,+z.dataset.i);
 });
 const timers={};
-list.addEventListener('input',e=>{const id=e.target.dataset.note;if(!id)return;clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id,{nota:e.target.value}),700)});
-document.getElementById('file').addEventListener('change',async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f||!target)return;const id=target;
-  st.textContent='Subiendo foto…';
-  try{
-    const bmp=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
-    const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
-    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
-    const r=await api('/api/foto?id='+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
-    const up=await r.json();await save(id,{foto:up.name,fecha:now()});render();
-  }catch(err){st.textContent='No se pudo subir la foto';console.log(err)}
-});
+list.addEventListener('input',e=>{const id=e.target.dataset.note;if(!id)return;const v=V,val=e.target.value;localPatch(id,v,{nota:val});clearTimeout(timers[id]);timers[id]=setTimeout(()=>run('Guardando…',()=>post({op:'patch',id,visit:v,patch:{nota:val}})),700)});
+
+async function subir(files){
+  const id=target,v=V;if(!id||!files.length)return;
+  let k=0;
+  for(const f of files){
+    k++;st.textContent=`Subiendo foto ${k} de ${files.length}…`;
+    try{
+      const bmp=await createImageBitmap(f);const q=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+      const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*q);cv.height=Math.round(bmp.height*q);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
+      const fecha=now();
+      const up=await (await api(`/api/foto?id=${encodeURIComponent(id)}&visit=${v}&f=${encodeURIComponent(fecha)}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob})).json();
+      localPatch(id,v,{fotos:[...(S[id]?.v?.[v]?.fotos||[]),{n:up.name,f:fecha}]});render();
+    }catch(err){st.textContent='No se pudo subir la foto: '+err.message;console.log(err);return}
+  }
+  st.textContent='Guardado '+now().slice(11);
+}
+for(const i of ['fileCam','fileGal'])document.getElementById(i).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';subir(fs)});
+
 const lb=document.getElementById('lb');
-function zoom(id){const it=all().find(x=>x.id===id),s=state(it);
-  lb1.src=it.ft?`fotos/${it.ft}.jpg`:'';lbc1.textContent='Referencial'+(it.ft?' · '+it.ft:' · no hay');
-  lb2.src=s.foto?fotoUrl(s.foto):'';lbc2.textContent=s.foto?'Actual · '+s.fecha:'Actual · aún sin foto';
-  lb.classList.add('on');document.getElementById('lbx').focus()}
 const lb1=document.getElementById('lb1'),lb2=document.getElementById('lb2'),lbc1=document.getElementById('lbc1'),lbc2=document.getElementById('lbc2');
+function zoom(id,i){const it=all().find(x=>x.id===id),d=vd(it),f=d.fotos[i<0?0:i];
+  lb1.src=it.ft?`fotos/${it.ft}.jpg`:'';lbc1.textContent='Referencial'+(it.ft?' · '+it.ft:' · no hay');
+  lb2.src=f?fotoUrl(f.n):'';lbc2.textContent=f?`${VIS.find(x=>x[0]===V)[2]} · ${f.f}`:'Aún sin foto en esta visita';
+  lb.classList.add('on');document.getElementById('lbx').focus()}
 document.getElementById('lbx').addEventListener('click',()=>lb.classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 const dlg=document.getElementById('dlg');
@@ -202,14 +237,13 @@ document.getElementById('frm').addEventListener('submit',async e=>{
   e.preventDefault();const g=x=>document.getElementById(x).value.trim();
   const c={id:'x'+Date.now(),amb:g('nAmb'),el:g('nEl'),obs:g('nObs'),sev:g('nSev'),resp:g('nRes'),ft:'',est:'Regular',cla:'',rec:''};
   if(!c.amb||!c.el)return;dlg.close();custom.push(c);fillAmb();render();
-  try{await api('/api/datos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'extra',item:c})});st.textContent='Guardado '+now().slice(11)}catch(err){st.textContent='No se pudo guardar la observación: '+err.message}
+  run('Guardando…',()=>post({op:'extra',item:c}));
   document.getElementById('frm').reset();
 });
 fillAmb();render();
 (async()=>{
   try{await cargar();fillAmb();render();st.textContent='Guardado automático activo'}
   catch(e){st.textContent='Sin guardado: '+e.message;document.getElementById('warn').style.display='block';return}
-  // Sincroniza con otros dispositivos cada 20 s si no se está escribiendo
   setInterval(async()=>{
     if(document.hidden||pendientes||document.activeElement?.dataset?.note||dlg.open||lb.classList.contains('on'))return;
     try{await cargar();fillAmb();render()}catch{}

@@ -8,6 +8,21 @@ const DATA_FILE = 'data/inspeccion.json';
 const PHOTO_DIR = 'fotos-actuales';
 const EMPTY = { items: {}, extra: [] };
 
+// Modelo: items[id] = { v: { v1|v2|v3: { est, rate, lev, nota, fotos:[{n,f}] } }, t }
+function normalize(data) {
+  const out = { items: data.items || {}, extra: data.extra || [] };
+  for (const [id, s] of Object.entries(out.items)) {
+    if (s.v) continue;
+    const v1 = {};
+    if (s.est) v1.est = s.est;
+    if (s.lev) v1.lev = s.lev;
+    if (s.nota) v1.nota = s.nota;
+    v1.fotos = s.foto ? [{ n: s.foto, f: s.fecha || '' }] : [];
+    out.items[id] = { v: { v1 }, t: s.t };
+  }
+  return out;
+}
+
 const cfg = () => ({
   token: process.env.GITHUB_TOKEN,
   repo: process.env.GITHUB_REPO, // "usuario/repositorio"
@@ -65,13 +80,13 @@ async function parseContent(r) {
   if (!r.ok) throw new Error('GitHub lectura ' + r.status);
   const j = await r.json();
   const data = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8'));
-  return { data: { items: data.items || {}, extra: data.extra || [] }, sha: j.sha };
+  return { data: normalize(data), sha: j.sha };
 }
 
 async function readData() {
   if (useGithub()) return (await readGithub()).data;
   try {
-    return JSON.parse(await fs.readFile(path.join(process.cwd(), DATA_FILE), 'utf8'));
+    return normalize(JSON.parse(await fs.readFile(path.join(process.cwd(), DATA_FILE), 'utf8')));
   } catch {
     return structuredClone(EMPTY);
   }
@@ -121,6 +136,18 @@ async function savePhoto(name, buffer, message) {
   if (!r.ok) throw new Error('GitHub foto ' + r.status);
 }
 
+async function deletePhoto(name) {
+  if (!useGithub()) {
+    await fs.unlink(path.join(process.cwd(), PHOTO_DIR, name)).catch(() => {});
+    return;
+  }
+  const { repo, branch } = cfg();
+  const r = await gh('GET', `/repos/${repo}/contents/${PHOTO_DIR}/${name}?ref=${branch}`);
+  if (!r.ok) return;
+  const j = await r.json();
+  await gh('DELETE', `/repos/${repo}/contents/${PHOTO_DIR}/${name}`, { message: `Inspección: retira foto ${name}`, branch, sha: j.sha });
+}
+
 async function readPhoto(name) {
   if (!useGithub()) {
     return fs.readFile(path.join(process.cwd(), PHOTO_DIR, name));
@@ -161,4 +188,4 @@ async function readJson(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
-module.exports = { readData, updateData, savePhoto, readPhoto, authorized, send, readJson, useGithub };
+module.exports = { readData, updateData, savePhoto, readPhoto, deletePhoto, authorized, send, readJson, useGithub };
