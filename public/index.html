@@ -32,9 +32,18 @@ button.pri{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .status{font-size:13px;color:var(--mut);margin-left:auto}
 .list{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 60px}
-.room{font-size:13px;color:var(--mut);margin:28px 0 0;padding-bottom:6px;border-bottom:3px solid var(--ink);font-weight:700}
-.card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 16px;padding:18px 0;border-bottom:1px solid var(--line)}
-.num{font-size:44px;font-weight:800;font-stretch:112%;line-height:.9;font-variant-numeric:tabular-nums}
+.room{font-size:clamp(22px,3.4vw,30px);margin:26px 0 0;padding-bottom:8px;border-bottom:3px solid var(--ink);font-weight:800;font-stretch:112%;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.room .sn{font-size:clamp(40px,6vw,64px);line-height:.9;color:var(--red)}
+.room span{font-size:14px;font-weight:500;color:var(--mut);font-stretch:100%;margin-left:auto}
+.steps{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}
+.steps button{min-width:44px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.steps button.done{border-color:var(--ok);color:var(--ok)}
+.steps button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps .cur{font-weight:700;margin-left:6px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:22px 0 0;border-top:3px solid var(--ink);margin-top:10px}
+.nav button{min-height:52px;font-size:17px;padding:10px 20px}.nav button:disabled{opacity:.35;cursor:default}
+.card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.num{font-size:30px;font-weight:800;font-stretch:112%;line-height:.9;font-variant-numeric:tabular-nums}
 .card.done .num{color:var(--ok)}.card.pend .num{color:var(--red)}
 .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
 .top h2{font-size:20px;line-height:1.2;margin:0;font-weight:700}
@@ -85,7 +94,7 @@ dialog{border:3px solid var(--ink);background:var(--bg);color:var(--ink);max-wid
 dialog label{display:block;margin:10px 0 4px;font-size:14px;font-weight:600}
 dialog input,dialog select,dialog textarea{width:100%}
 .warn{background:var(--red);color:#fff;padding:8px 12px;font-size:14px;display:none}
-@media(max-width:760px){.body{grid-template-columns:1fr}.ph{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.card{grid-template-columns:44px minmax(0,1fr);gap:0 10px}.num{font-size:30px}#lb.on{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+@media(max-width:760px){.body{grid-template-columns:1fr}.ph{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.card{grid-template-columns:54px minmax(0,1fr);gap:0 10px}.num{font-size:22px}#lb.on{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style></head><body>
 <div class="warn" id="warn">No se pudo conectar con el guardado: los cambios no se conservarán. Revisa la conexión y recarga.</div>
@@ -97,7 +106,7 @@ dialog input,dialog select,dialog textarea{width:100%}
 </header>
 <div class="filters">
 <div class="vt" id="vt" role="group" aria-label="Visita"></div>
-<select id="fAmb" aria-label="Ambiente"><option value="">Todos los ambientes</option></select>
+<div class="steps" id="steps" role="group" aria-label="Secciones"></div>
 <select id="fSev" aria-label="Severidad"><option value="">Toda severidad</option><option value="obs">Con observación</option><option>Moderada</option><option>Leve</option><option>Ninguna</option></select>
 <select id="fLev" aria-label="Levantamiento"><option value="">Todo</option><option>Pendiente</option><option>Levantado</option><option>En discusión</option></select>
 <button id="add" class="pri">+ Agregar sección / elemento</button>
@@ -126,10 +135,18 @@ const items=BASE.map((r,i)=>({id:'i'+String(i+1).padStart(2,'0'),amb:r[0],el:r[1
 let S={}, custom=[], V=localStorage.getItem('insp-v')||'v1', target=null, pendientes=0;
 if(!VIS.some(v=>v[0]===V))V='v1';
 const st=document.getElementById('st'), list=document.getElementById('list');
-const fAmb=document.getElementById('fAmb'),fSev=document.getElementById('fSev'),fLev=document.getElementById('fLev');
+const fSev=document.getElementById('fSev'),fLev=document.getElementById('fLev');
 const now=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
 // Todos los elementos, agrupados por ambiente (las secciones nuevas quedan al final)
-function all(){const b=items.concat(custom);const order=[...new Set(b.map(i=>i.amb))];return order.flatMap(a=>b.filter(i=>i.amb===a)).map((it,k)=>({...it,n:k+1}))}
+const sections=()=>[...new Set(items.concat(custom).map(i=>i.amb))];
+// Elementos agrupados por sección; la numeración es sección.elemento (1.1, 1.2, 2.1…)
+function all(){const b=items.concat(custom);return sections().flatMap((a,si)=>b.filter(i=>i.amb===a).map((it,k)=>({...it,sn:si+1,n:`${si+1}.${k+1}`})))}
+let CUR=parseInt(localStorage.getItem('insp-sec')??'0',10);if(!Number.isInteger(CUR))CUR=0;
+function goSec(i){CUR=i;localStorage.setItem('insp-sec',i);render();window.scrollTo({top:Math.max(0,list.offsetTop-150),behavior:'smooth'})}
+function secStats(a){const l=all().filter(i=>i.amb===a);const r=l.filter(i=>vd(i).rate!==null).length;return {total:l.length,rated:r,done:l.length>0&&r===l.length}}
+function stepsHtml(secs){return secs.map((a,i)=>`<button data-sec="${i}" class="${secStats(a).done?'done':''}" aria-pressed="${CUR===i}" title="${esc(a)}">${secStats(a).done?'✓ ':''}${i+1}</button>`).join('')+`<button data-sec="-1" aria-pressed="${CUR<0}">Todas</button>`+(CUR>=0?`<span class="cur">${CUR+1}. ${esc(secs[CUR])}</span>`:'')}
+function secHead(si,secs,vname){const a=secs[si],t=secStats(a);return `<h3 class="room" id="s-${si}"><b class="sn">${si+1}</b>${esc(a)}<span>${t.rated} de ${t.total} valorados</span></h3>`+galeria(a,vname)}
+function secNav(si,secs){const last=si>=secs.length-1;return `<div class="nav"><button data-go="${si-1}" ${si===0?'disabled':''}>‹ Anterior</button><button class="pri" data-next="${si}">${last?'Terminar inspección ✓':`Terminar y pasar a ${si+2}. ${esc(secs[si+1])} →`}</button></div>`}
 function vd(it,v=V){const d=S[it.id]?.v?.[v]||{};
   return {est:d.est||(v==='v1'?it.est:''),rate:Number.isInteger(d.rate)?d.rate:null,lev:d.lev||(it.sev==='Ninguna'?'No requiere':'Pendiente'),nota:d.nota||'',fotos:d.fotos||[]}}
 function localPatch(id,v,p){const s=S[id]=S[id]||{v:{}};s.v=s.v||{};s.v[v]={fotos:[],...(s.v[v]||{}),...p}}
@@ -162,14 +179,17 @@ function galeria(amb,vname){
   return `<details class="gal" data-g="${k}" ${closedG.has(k)?'':'open'}><summary>Fotos del ambiente <span>${refs.length} referencial${refs.length===1?'':'es'} · ${fs.length} de ${esc(vname)}</span></summary><div class="ph">${r}${v}${add}</div></details>`;
 }
 function render(){
-  const fa=fAmb.value,fs=fSev.value,fl=fLev.value;let html='',prev='';visitTabs();
+  const fs=fSev.value,fl=fLev.value,secs=sections();let html='',prev='';visitTabs();
+  if(CUR>=secs.length)CUR=secs.length-1;if(CUR<-1)CUR=0;
+  document.getElementById('steps').innerHTML=stepsHtml(secs);
   const vname=VIS.find(x=>x[0]===V)[1];
+  if(CUR>=0)html+=secHead(CUR,secs,vname);
   for(const it of all()){
     const d=vd(it);
-    if(fa&&it.amb!==fa)continue;
+    if(CUR>=0&&it.sn-1!==CUR)continue;
     if(fs==='obs'&&it.sev==='Ninguna')continue; if(fs&&fs!=='obs'&&it.sev!==fs)continue;
     if(fl&&d.lev!==fl)continue;
-    if(it.amb!==prev){html+=`<h3 class="room">${esc(it.amb)}</h3>`+galeria(it.amb,vname);prev=it.amb}
+    if(CUR<0&&it.amb!==prev){html+=secHead(it.sn-1,secs,vname);prev=it.amb}
     const cls=d.lev==='Levantado'?'done':(d.lev==='Pendiente'?'pend':'');
     const ref=it.ft?`<figure class="pf"><button class="im" data-zoom="${it.id}" data-i="-1"><img src="fotos/${esc(it.ft)}.jpg" alt="Foto referencial ${esc(it.el)}" loading="lazy"></button><figcaption>Referencial · ${esc(it.ft)}</figcaption></figure>`:`<figure class="pf"><div class="im"><span class="small">Sin referencial</span></div><figcaption>Agregado en visita</figcaption></figure>`;
     const fotos=d.fotos.map((f,i)=>`<figure class="pf"><button class="im" data-zoom="${it.id}" data-i="${i}"><img src="${fotoUrl(f.n)}" alt="Foto ${i+1} de ${esc(it.el)}" loading="lazy"></button><button class="del" data-del="${it.id}" data-n="${esc(f.n)}" aria-label="Quitar foto ${i+1}">×</button><figcaption>${esc(f.f)}</figcaption></figure>`).join('');
@@ -187,6 +207,7 @@ function render(){
       ${it.id[0]==='x'?`<div class="foot"><button class="dng" data-delitem="${it.id}">Eliminar este elemento</button></div>`:''}
       </div></div></div></article>`;
   }
+  if(CUR>=0){if(!html.includes('class="card'))html+='<p class="small" style="padding:20px 0">Ningún elemento de esta sección coincide con los filtros.</p>';html+=secNav(CUR,secs)}
   list.innerHTML=html||'<p class="small" style="padding:30px 0">Nada coincide con los filtros.</p>';
   summary();
 }
@@ -197,10 +218,17 @@ function summary(){
   document.getElementById('sum').innerHTML=`<div><b>${A.length}</b><span>elementos</span></div><div><b>${nr?(sum/nr).toFixed(1):'–'}</b><span>valoración media (${nr} valorados)</span></div><div class="r"><b>${pend}</b><span>pendientes</span></div><div class="g"><b>${lev}</b><span>levantadas</span></div><div><b>${fotos}</b><span>fotos de esta visita</span></div>`;
   document.getElementById('prog').style.width=(obs?lev/obs*100:0)+'%';
 }
-function fillAmb(){const a=[...new Set(all().map(i=>i.amb))];const v=fAmb.value;fAmb.innerHTML='<option value="">Todos los ambientes</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');fAmb.value=v;document.getElementById('ambs').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('')}
-[fAmb,fSev,fLev].forEach(x=>x.addEventListener('change',render));
+function fillAmb(){const a=sections();document.getElementById('ambs').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('')}
+[fSev,fLev].forEach(x=>x.addEventListener('change',render));
 document.getElementById('vt').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;V=b.dataset.vis;localStorage.setItem('insp-v',V);render()});
+document.getElementById('steps').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b)goSec(+b.dataset.sec)});
 list.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');if(go){goSec(+go.dataset.go);return}
+  const nx=e.target.closest('[data-next]');
+  if(nx){const si=+nx.dataset.next,secs=sections(),t=secStats(secs[si]);
+    if(!t.done&&!confirm(`Faltan ${t.total-t.rated} elemento(s) sin valorar en esta sección. ¿Pasar de todos modos?`))return;
+    if(si<secs.length-1)goSec(si+1);else{st.textContent='Inspección terminada en esta visita';window.scrollTo({top:0,behavior:'smooth'})}
+    return}
   const r=e.target.closest('.rate button');
   if(r){const id=r.parentElement.dataset.id,n=+r.dataset.r,cur=vd(all().find(x=>x.id===id)).rate;save(id,{rate:cur===n?null:n});render();return}
   const b=e.target.closest('.seg button');
@@ -261,7 +289,7 @@ document.getElementById('dlgx').addEventListener('click',()=>dlg.close());
 document.getElementById('frm').addEventListener('submit',async e=>{
   e.preventDefault();const g=x=>document.getElementById(x).value.trim();
   const c={id:'x'+Date.now(),amb:g('nAmb'),el:g('nEl'),obs:g('nObs'),sev:g('nSev'),resp:g('nRes'),ft:'',est:'Regular',cla:'',rec:''};
-  if(!c.amb||!c.el)return;dlg.close();custom.push(c);fillAmb();render();
+  if(!c.amb||!c.el)return;dlg.close();custom.push(c);fillAmb();CUR=sections().indexOf(c.amb);localStorage.setItem('insp-sec',CUR);render();
   run('Guardando…',()=>post({op:'extra',item:c}));
   document.getElementById('frm').reset();
 });
