@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" = \"datos\" ] && exit 0 || exit 1"
+
+}
