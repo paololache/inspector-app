@@ -80,7 +80,7 @@ details.gal .ph{padding:0 14px 14px;grid-template-columns:repeat(auto-fill,minma
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .seg button{font-weight:500;border-color:var(--line);padding:8px 12px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg.lv button[aria-pressed=true][data-v=Levantado]{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg.lv button[aria-pressed=true][data-v=Realizado]{background:var(--ok);border-color:var(--ok);color:#fff}
 .seg.lv button[aria-pressed=true][data-v=Pendiente]{background:var(--red);border-color:var(--red);color:#fff}
 .lbl{font-size:13px;color:var(--mut);font-weight:600}
 textarea{width:100%;min-height:64px;resize:vertical}
@@ -102,7 +102,7 @@ dialog input,dialog select,dialog textarea{width:100%}
 <div class="warn" id="warn">No se pudo conectar con el guardado: los cambios no se conservarán. Revisa la conexión y recarga.</div>
 <header class="band">
 <h1>Inspección de salida del departamento</h1>
-<p class="sub">Lista de observaciones por ambiente. Valora de 0 a 5, marca el estado, anota y agrega o quita fotos (son opcionales). Todo se guarda solo.</p>
+<p class="sub">Lista de observaciones por ambiente. Marca cada sección como pendiente o realizada, anota y agrega o quita fotos (son opcionales). Todo se guarda solo.</p>
 <div class="sum" id="sum"></div>
 <div class="bar"><i id="prog"></i></div>
 </header>
@@ -127,7 +127,7 @@ dialog input,dialog select,dialog textarea{width:100%}
 <script>
 {
 const BASE = [["Sala-comedor", "Piso laminado: tablones con brillo distinto", "F20", "Regular", "Un tablón al centro de la sala (y otro cerca de la ventana, F21) tiene un acabado brillante distinto al resto. Puede ser una pieza reemplazada, laca o un abrillantador de limpieza.", "Leve", "A verificar con acta de entrada", "Probar limpieza con limpiador neutro para quitar el brillo. Si es una pieza reemplazada antes del contrato, dejarlo anotado. Si apareció durante el alquiler, reemplazar la pieza con el mismo modelo.", "A definir"], ["Sala-comedor", "Panel de TV: abertura con caja eléctrica expuesta", "F21", "Regular", "Abertura rectangular en el panel de madera con caja de paso y cables a la vista, propia de la instalación del TV.", "Leve", "Uso normal", "Colocar tapa ciega en la caja eléctrica y ordenar o retirar cables sobrantes. Confirmar si la abertura existía al recibir el inmueble.", "A definir"], ["Sala-comedor", "Paredes y pintura", "F10", "Bueno", "Sin manchas, fisuras ni golpes visibles en las fotos.", "Ninguna", "Uso normal", "Revisar de cerca huellas de muebles o roces y retocar solo si es puntual.", "Propietario"], ["Sala-comedor", "Repisas flotantes oscuras y perchero", "F19", "Bueno", "Repisas en buen estado y bien fijadas a la vista.", "Ninguna", "A verificar con acta de entrada", "Si son del inquilino y se retiran, resanar y pintar los agujeros de anclaje. Si son del inmueble, se quedan.", "A definir"], ["Sala-comedor", "Cortinas enrollables", "F20", "Bueno", "Telas sin manchas visibles.", "Ninguna", "Uso normal", "Probar subida y bajada completa y el mecanismo de cadena.", "Propietario"], ["Sala-comedor", "Luminarias", "F10", "Bueno", "Plafón y colgante encienden.", "Ninguna", "Uso normal", "Verificar que todos los focos funcionen al entregar.", "Inquilino"], ["Pasillo / acceso", "Puerta interior: agujero en la hoja", "F09", "Regular", "Agujero pequeño en la parte alta de la hoja, probablemente de un gancho, tope o colgador retirado.", "Leve", "Daño imputable (si no existía)", "Rellenar con masilla para madera, lijar y retocar con esmalte del mismo color.", "Inquilino"], ["Pasillo / acceso", "Intercomunicador Fermax", "F03", "Bueno", "Equipo completo, cable con forro plástico. Carcasa con suciedad leve.", "Leve", "Limpieza", "Limpiar la carcasa y probar llamada y apertura de puerta con portería.", "Inquilino"], ["Pasillo / acceso", "Piso y perfil de transición", "F18", "Bueno", "Piso parejo. Revisar fijación del perfil/zócalo lateral.", "Leve", "Uso normal", "Volver a fijar el perfil si está suelto.", "Propietario"], ["Pasillo / acceso", "Puerta de dormitorio con pomo", "F17", "Bueno", "Hoja, bisagras y pomo en buen estado a la vista.", "Ninguna", "Uso normal", "Probar cierre y seguro. Entregar llaves.", "Inquilino"], ["Cocina", "Muebles bajos: puertas de melamina", "F06", "Regular", "Canto de una puerta con desgaste o despostillado leve en el borde.", "Leve", "Desgaste normal", "Volver a pegar el tapacanto o colocar uno nuevo del mismo tono.", "Propietario"], ["Cocina", "Tablero de granito", "F06", "Bueno", "Sin fisuras ni despostillados visibles.", "Ninguna", "Uso normal", "Limpieza final.", "Inquilino"], ["Cocina", "Horno empotrado FDV", "F07", "Bueno", "Vidrio y perillas completos.", "Ninguna", "Limpieza", "Probar encendido, termostato y luz. Limpiar el interior y las bandejas antes de entregar.", "Inquilino"], ["Cocina", "Gabinete alto blanco", "F04", "Bueno", "Puertas alineadas, sin golpes.", "Ninguna", "Uso normal", "Verificar bisagras y regular si alguna puerta cae.", "Propietario"], ["Lavandería", "Lavadero: sello con cerámica", "F05", "Regular", "Junta de silicona entre el lavadero y la cerámica con suciedad u hongo oscuro. Fraguas del piso con manchas.", "Leve", "Limpieza / mantenimiento", "Limpiar a fondo. Si el sello no queda limpio, retirarlo y volver a sellar con silicona antihongos.", "A definir"], ["Lavandería", "Grifo y desagüe del lavadero", "F05", "Bueno", "Grifería y trampa completas.", "Ninguna", "Uso normal", "Abrir y verificar que no gotee y que el desagüe corra.", "Propietario"], ["Lavandería", "Tendedero extensible de pared", "F00", "Bueno", "Estructura completa, sin óxido visible.", "Ninguna", "Uso normal", "Verificar fijación a la pared.", "Propietario"], ["Lavandería", "Terma eléctrica y su interruptor", "F01", "Bueno", "Terma con funda protectora e interruptor termomagnético propio.", "Ninguna", "Uso normal", "Verificar que calienta y que no hay fugas. Recomendar purga/mantenimiento anual.", "Propietario"], ["Lavandería", "Tablero eléctrico Schneider", "F02", "Bueno", "11 interruptores rotulados, tapa completa, señalética de riesgo eléctrico.", "Ninguna", "Uso normal", "Presionar el botón de prueba del diferencial, si tiene. Dejar todos los circuitos encendidos.", "Propietario"], ["Baño", "Inodoro", "F11", "Bueno", "Completo, con tapa y asiento.", "Ninguna", "Uso normal", "Probar descarga y verificar que no haya fugas en la base ni en la llave de paso.", "Propietario"], ["Baño", "Lavatorio y tablero de mármol", "F11", "Bueno", "Sin fisuras visibles.", "Ninguna", "Limpieza", "Limpieza final. Verificar desagüe y grifería.", "Inquilino"], ["Baño", "Espejo, extractor y repisas", "F11", "Bueno", "Espejo con marco completo. Extractor con rejilla.", "Ninguna", "Limpieza", "Limpiar la rejilla del extractor y probar que funcione.", "Inquilino"], ["Baño", "Ducha y mampara de vidrio", "F12", "Bueno", "Mampara fija, cabezal de lluvia y canastilla completos.", "Leve", "Limpieza", "Quitar sarro del vidrio y del cabezal. Verificar fijación de la mampara y sello inferior.", "Inquilino"], ["Dormitorio 2", "Pared: agujeros de tarugos", "F13", "Regular", "Unos 4 o 5 agujeros pequeños sobre el tomacorriente, de soportes retirados.", "Leve", "Daño imputable", "Retirar tarugos, resanar con masilla, lijar y retocar. La pared tiene papel texturado: el retoque puede notarse.", "Inquilino"], ["Dormitorio 2", "Cable suelto desde tomacorriente", "F13", "Regular", "Cable blanco conectado y colgando por la pared.", "Leve", "Daño imputable", "Retirar el cable o extensión si es del inquilino. Si es del inmueble, fijarlo con canaleta.", "Inquilino"], ["Dormitorio 2", "Velador flotante y cortina romana", "F13", "Bueno", "Velador fijo. Cortina completa.", "Ninguna", "Uso normal", "Probar el mecanismo de la cortina.", "Propietario"], ["Dormitorio 3", "Cable suelto en el piso", "F15", "Regular", "Cable enrollado en el piso, conectado al tomacorriente.", "Leve", "Daño imputable", "Retirar el cable si es del inquilino.", "Inquilino"], ["Dormitorio 3", "Piso: tablón con mancha", "F15", "Regular", "Un tablón cerca del centro con tono más oscuro.", "Leve", "A verificar con acta de entrada", "Limpiar. Si la mancha sigue, revisar si es humedad y evaluar el reemplazo de la pieza.", "A definir"], ["Dormitorio principal", "Clóset: interior, repisas y barras", "F14", "Bueno", "Repisas y barras completas. Hay rieles, pero las puertas no aparecen en la foto.", "Ninguna", "A verificar", "Confirmar que las puertas estén instaladas y corran bien sobre los rieles.", "A definir"], ["Dormitorio principal", "Clóset: revestimiento desprendido en esquina alta", "F16", "Malo", "El revestimiento interior se despegó en la esquina superior del clóset.", "Moderada", "Desgaste normal (verificar humedad)", "Revisar si hay humedad en el muro. Si está seco, volver a pegar con adhesivo de contacto. Si hay humedad, tratar la causa primero.", "Propietario"], ["Estudio", "Repisas empotradas: agujero en panel lateral", "F08", "Bueno", "Agujero pequeño en el panel lateral (pasacable o tarugo).", "Leve", "A verificar con acta de entrada", "Colocar un tapón o una tapa pasacable del mismo color.", "A definir"]];
-const ESTADOS=['Bueno','Regular','Malo'], LEV=['Pendiente','Levantado','En discusión'];
+const ESTADO_SEC=['Pendiente','Realizado'];
 // Visitas habilitadas. Para activar la 2 y la 3 más adelante: const VISITAS_ACTIVAS=['v1','v2','v3'];
 const VISITAS_ACTIVAS=['v1'];
 const VIS=[['v1','Visita 1','Inicial'],['v2','Visita 2','Tras el trabajo'],['v3','Visita 3','Final']].filter(v=>VISITAS_ACTIVAS.includes(v[0]));
@@ -145,13 +145,13 @@ function all(){const b=items.concat(custom);return sections().flatMap((a,si)=>b.
 let CUR=parseInt(localStorage.getItem('insp-sec')??'0',10);if(!Number.isInteger(CUR))CUR=0;
 function goSec(i){CUR=i;localStorage.setItem('insp-sec',i);render();window.scrollTo({top:Math.max(0,list.offsetTop-150),behavior:'smooth'})}
 function ambKey(n){let h=5381;for(const c of n)h=((h*33)^c.charCodeAt(0))>>>0;return 'a'+h}
-function secEnt(a){const obs=items.concat(custom).some(i=>i.amb===a&&i.sev!=='Ninguna');return {id:ambKey(a),est:'',sev:obs?'Leve':'Ninguna'}}
-function secStats(a){const e=secEnt(a),d=vd(e);return {total:1,rated:d.rate!==null?1:0,done:d.rate!==null,e,d}}
+function secEnt(a){return {id:ambKey(a)}}
+function secStats(a){const d=vd(secEnt(a));return {done:d.lev==='Realizado',d}}
 function stepsHtml(secs){return secs.map((a,i)=>`<button data-sec="${i}" class="${secStats(a).done?'done':''}" aria-pressed="${CUR===i}" title="${esc(a)}">${secStats(a).done?'✓ ':''}${i+1}</button>`).join('')+`<button data-sec="-1" aria-pressed="${CUR<0}">Todas</button>`+(CUR>=0?`<span class="cur">${CUR+1}. ${esc(secs[CUR])}</span>`:'')}
-function secHead(si,secs,vname){const a=secs[si],t=secStats(a);return `<h3 class="room" id="s-${si}"><b class="sn">${si+1}</b>${esc(a)}<span>${t.done?'Valorada '+t.d.rate+'/5':'Sin valorar'}</span></h3>`}
+function secHead(si,secs,vname){const a=secs[si],t=secStats(a);return `<h3 class="room" id="s-${si}"><b class="sn">${si+1}</b>${esc(a)}<span>${t.done?'Realizado':'Pendiente'}</span></h3>`}
 function secNav(si,secs){const last=si>=secs.length-1;return `<div class="nav"><button data-go="${si-1}" ${si===0?'disabled':''}>‹ Anterior</button><button class="pri" data-next="${si}">${last?'Terminar inspección ✓':`Terminar y pasar a ${si+2}. ${esc(secs[si+1])} →`}</button></div>`}
 function vd(it,v=V){const d=S[it.id]?.v?.[v]||{};
-  return {est:d.est||(v==='v1'?it.est:''),rate:Number.isInteger(d.rate)?d.rate:null,lev:d.lev||(it.sev==='Ninguna'?'No requiere':'Pendiente'),nota:d.nota||'',fotos:d.fotos||[]}}
+  return {lev:d.lev==='Realizado'||d.lev==='Levantado'?'Realizado':'Pendiente',nota:d.nota||'',fotos:d.fotos||[]}}
 function localPatch(id,v,p){const s=S[id]=S[id]||{v:{}};s.v=s.v||{};s.v[v]={fotos:[],...(s.v[v]||{}),...p}}
 const PW_KEY='insp-pw';
 const getPw=()=>localStorage.getItem(PW_KEY)||'';
@@ -181,10 +181,8 @@ function galeria(amb,vname){
   return `<details class="gal" data-g="${k}" ${closedG.has(k)?'':'open'}><summary>Fotos del ambiente <span>${refs.length} referencial${refs.length===1?'':'es'} · ${fs.length} de ${esc(vname)}</span></summary><div class="ph">${r}${v}${add}</div></details>`;
 }
 function review(a,vname){
-  const e=secEnt(a),d=vd(e),k=e.id;
-  return `<div class="rev"><span class="lbl">Valoración de la sección · ${esc(vname)} (0 = muy mal, 5 = excelente)</span><div class="rate" data-id="${k}">${[0,1,2,3,4,5].map(n=>`<button data-r="${n}" style="--c:${RC[n]}" aria-pressed="${d.rate===n}">${n}</button>`).join('')}</div>
-  <span class="lbl">Estado</span><div class="seg" data-f="est" data-id="${k}">${ESTADOS.map(x=>`<button data-v="${x}" aria-pressed="${d.est===x}">${x}</button>`).join('')}</div>
-  ${e.sev!=='Ninguna'?`<span class="lbl">Levantamiento de observaciones</span><div class="seg lv" data-f="lev" data-id="${k}">${LEV.map(x=>`<button data-v="${x}" aria-pressed="${d.lev===x}">${x}</button>`).join('')}</div>`:''}
+  const k=ambKey(a),d=vd({id:k});
+  return `<div class="rev"><span class="lbl">Estado de la revisión · ${esc(vname)}</span><div class="seg lv" data-f="lev" data-id="${k}">${ESTADO_SEC.map(x=>`<button data-v="${x}" aria-pressed="${d.lev===x}">${x}</button>`).join('')}</div>
   <label class="lbl" for="n-${k}">Notas de la revisión</label><textarea id="n-${k}" data-note="${k}" placeholder="Qué se encontró, acuerdos, costo…">${esc(d.nota)}</textarea></div>`;
 }
 function puntos(a){
@@ -203,10 +201,10 @@ function render(){
   summary();
 }
 function summary(){
-  const secs=sections();let rated=0,sum=0,pend=0,lev=0,obs=0,fotos=0;
-  for(const a of secs){const e=secEnt(a),d=vd(e);if(d.rate!==null){rated++;sum+=d.rate}if(e.sev!=='Ninguna'){obs++;if(d.lev==='Levantado')lev++;if(d.lev==='Pendiente')pend++}fotos+=d.fotos.length}
-  document.getElementById('sum').innerHTML=`<div><b>${secs.length}</b><span>secciones</span></div><div><b>${rated?(sum/rated).toFixed(1):'–'}</b><span>valoración media (${rated} valoradas)</span></div><div class="r"><b>${pend}</b><span>con observaciones pendientes</span></div><div class="g"><b>${lev}</b><span>levantadas</span></div><div><b>${fotos}</b><span>fotos de esta visita</span></div>`;
-  document.getElementById('prog').style.width=(secs.length?rated/secs.length*100:0)+'%';
+  const secs=sections();let ok=0,fotos=0;
+  for(const a of secs){const d=vd(secEnt(a));if(d.lev==='Realizado')ok++;fotos+=d.fotos.length}
+  document.getElementById('sum').innerHTML=`<div><b>${secs.length}</b><span>secciones</span></div><div class="r"><b>${secs.length-ok}</b><span>pendientes</span></div><div class="g"><b>${ok}</b><span>realizadas</span></div><div><b>${fotos}</b><span>fotos de esta visita</span></div>`;
+  document.getElementById('prog').style.width=(secs.length?ok/secs.length*100:0)+'%';
 }
 function fillAmb(){const a=sections();document.getElementById('ambs').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('')}
 document.getElementById('vt').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;V=b.dataset.vis;localStorage.setItem('insp-v',V);render()});
@@ -215,11 +213,9 @@ list.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){goSec(+go.dataset.go);return}
   const nx=e.target.closest('[data-next]');
   if(nx){const si=+nx.dataset.next,secs=sections(),t=secStats(secs[si]);
-    if(!t.done&&!confirm(`Faltan ${t.total-t.rated} elemento(s) sin valorar en esta sección. ¿Pasar de todos modos?`))return;
+    if(!t.done&&!confirm('Esta sección sigue pendiente. ¿Pasar de todos modos?'))return;
     if(si<secs.length-1)goSec(si+1);else{st.textContent='Inspección terminada en esta visita';window.scrollTo({top:0,behavior:'smooth'})}
     return}
-  const r=e.target.closest('.rate button');
-  if(r){const id=r.parentElement.dataset.id,n=+r.dataset.r,cur=vd({id,sev:'Ninguna'}).rate;save(id,{rate:cur===n?null:n});render();return}
   const b=e.target.closest('.seg button');
   if(b){const g=b.parentElement;save(g.dataset.id,{[g.dataset.f]:b.dataset.v});render();return}
   const sh=e.target.closest('[data-shot]');

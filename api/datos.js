@@ -3,7 +3,7 @@
 const L = require('./_lib');
 
 const EST = ['Bueno', 'Regular', 'Malo'];
-const LEV = ['Pendiente', 'Levantado', 'En discusión'];
+const LEV = ['Pendiente', 'Realizado', 'Levantado', 'En discusión'];
 const VISITAS = ['v1', 'v2', 'v3'];
 const txt = (v, max) => String(v ?? '').slice(0, max);
 const ID = /^[a-z]\d{1,16}$/;
