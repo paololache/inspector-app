@@ -24,6 +24,7 @@ module.exports = async (req, res) => {
       if (EST.includes(p.est)) c.est = p.est;
       if (LEV.includes(p.lev)) c.lev = p.lev;
       if (p.nota !== undefined) c.nota = txt(p.nota, 4000);
+      if (p.notif !== undefined) c.notif = txt(p.notif, 80);
       if (p.rate === null) c.rate = null;
       else if (Number.isInteger(p.rate) && p.rate >= 0 && p.rate <= 5) c.rate = p.rate;
       await L.updateData((d) => {
