@@ -195,7 +195,7 @@ async function cargar(){const d=await (await api('/api/datos')).json();S=d.items
 function visitTabs(){const vt=document.getElementById('vt');vt.hidden=VIS.length<2;if(VIS.length<2)return;vt.innerHTML=VIS.map(([k,a,b])=>`<button data-vis="${k}" aria-pressed="${V===k}">${a}<small>${b}</small></button>`).join('')}
 const closedG=new Set();
 // Fotos referenciales extra por ambiente (archivos en public/fotos/). Para sumar más: copia la foto y agrega su nombre aquí.
-const REF_EXTRA={'Cuarto de estudio':['F52','F53','F54','F55','F56','F57','F58'],'Sala-comedor':['F23'],'Cocina':['F38','F39','F40','F41','F42','F43','F44','F45','F46','F47','F48','F49','F50','F51'],'Cuarto principal':['F24','F25','F26','F27','F28'],'Baño principal y secundario':['F29','F30','F31','F32','F33','F34','F35','F36','F37']};
+const REF_EXTRA={'Cuarto de estudio':['F52','F53','F54','F55','F56','F57','F58'],'Sala-comedor':['F23'],'Cocina':['F38','F40','F41','F42','F43','F44','F45','F46','F48','F49','F50','F51'],'Cuarto principal':['F24','F25','F26','F27','F28'],'Baño principal y secundario':['F29','F30','F31','F33','F34','F35','F36','F37']};
 function refsOf(amb){return [...new Set(items.filter(i=>i.amb===amb&&i.ft).map(i=>i.ft).concat(REF_EXTRA[amb]||[]))]}
 function refGal(amb){
   const k=ambKey(amb),refs=refsOf(amb);if(!refs.length)return '';
