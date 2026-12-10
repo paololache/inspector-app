@@ -42,6 +42,13 @@ button.pri{background:var(--ink);color:var(--bg)}
 .steps .cur{font-weight:700;margin-left:6px}
 .rev{margin:16px 0 4px;max-width:760px}
 details.pts ul{margin:0;padding:0 14px 12px 32px;max-width:760px}details.pts li{margin:0 0 10px;font-size:15px}
+.todo{margin:14px 0 4px;padding:14px;border:2px solid var(--red);border-radius:4px;background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.todo.hecho{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}
+.todo .th{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.todo .th b{font-size:18px}.todo .th span{font-size:14px;font-weight:600;color:var(--red)}.todo.hecho .th span{color:var(--ok)}
+.todo .acts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.todo .acts button{min-height:52px;font-size:17px;padding:10px 20px}
+.todo .ph{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:22px 0 0;border-top:3px solid var(--ink);margin-top:10px}
 .nav button{min-height:52px;font-size:17px;padding:10px 20px}.nav button:disabled{opacity:.35;cursor:default}
 .card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 16px;padding:18px 0;border-bottom:1px solid var(--line)}
@@ -174,11 +181,12 @@ function visitTabs(){const vt=document.getElementById('vt');vt.hidden=VIS.length
 const closedG=new Set();
 function refsOf(amb){return [...new Set(items.filter(i=>i.amb===amb&&i.ft).map(i=>i.ft))]}
 function galeria(amb,vname){
-  const k=ambKey(amb),refs=refsOf(amb),fs=vd({id:k,sev:'Ninguna'}).fotos;
+  const k=ambKey(amb),refs=refsOf(amb),fs=vd({id:k}).fotos;
   const r=refs.map(f=>`<figure class="pf"><button class="im" data-za="${k}" data-k="r" data-i="${f}"><img src="fotos/${f}.jpg" alt="Referencial ${f} de ${esc(amb)}" loading="lazy"></button><figcaption>Referencial · ${f}</figcaption></figure>`).join('');
-  const v=fs.map((f,i)=>`<figure class="pf"><button class="im" data-za="${k}" data-k="v" data-i="${i}"><img src="${fotoUrl(f.n)}" alt="Foto ${i+1} de ${esc(amb)}" loading="lazy"></button><button class="del" data-del="${k}" data-n="${esc(f.n)}" aria-label="Quitar foto ${i+1}">×</button><figcaption>${esc(vname)} · ${esc(f.f)}</figcaption></figure>`).join('');
-  const add=`<figure class="pf"><div class="im addph"><button data-shot="cam" data-id="${k}">Cámara</button><button data-shot="gal" data-id="${k}">Galería</button></div><figcaption>Sumar fotos del ambiente</figcaption></figure>`;
-  return `<details class="gal" data-g="${k}" ${closedG.has(k)?'':'open'}><summary>Fotos del ambiente <span>${refs.length} referencial${refs.length===1?'':'es'} · ${fs.length} de ${esc(vname)}</span></summary><div class="ph">${r}${v}${add}</div></details>`;
+  const v=fs.map((f,i)=>`<figure class="pf"><button class="im" data-za="${k}" data-k="v" data-i="${i}"><img src="${fotoUrl(f.n)}" alt="Foto ${i+1} de ${esc(amb)}" loading="lazy"></button><button class="del" data-del="${k}" data-n="${esc(f.n)}" aria-label="Quitar foto ${i+1}">×</button><figcaption>${esc(f.f)}</figcaption></figure>`).join('');
+  const ref=`<details class="gal" data-g="${k}" ${closedG.has(k)?'':'open'}><summary>Fotos del ambiente <span>${refs.length} referencial${refs.length===1?'':'es'}</span></summary><div class="ph">${r}</div></details>`;
+  const sumar=`<section class="todo${fs.length?' hecho':''}" aria-label="Sumar fotos del ambiente"><div class="th"><b>Sumar fotos del ambiente</b><span>${fs.length?fs.length+' foto'+(fs.length===1?'':'s')+' subida'+(fs.length===1?'':'s'):'Pendiente · sube 2 o 3 fotos'}</span></div><div class="acts"><button class="pri" data-shot="cam" data-id="${k}">📷 Tomar foto</button><button data-shot="gal" data-id="${k}">🖼 Subir de galería</button></div>${fs.length?`<div class="ph">${v}</div>`:''}</section>`;
+  return ref+sumar;
 }
 function review(a,vname){
   const k=ambKey(a),d=vd({id:k});
