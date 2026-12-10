@@ -205,7 +205,7 @@ function refGal(amb){
 function sumarFotos(amb){
   const k=ambKey(amb),fs=vd({id:k}).fotos;
   const v=fs.map((f,i)=>`<figure class="pf"><button class="im" data-za="${k}" data-k="v" data-i="${i}"><img src="${fotoUrl(f.n)}" alt="Foto ${i+1} de ${esc(amb)}" loading="lazy"></button><button class="del" data-del="${k}" data-n="${esc(f.n)}" aria-label="Quitar foto ${i+1}">×</button><figcaption>${esc(f.f)}</figcaption></figure>`).join('');
-  return `<section class="todo${fs.length?' hecho':''}" aria-label="Sumar fotos del ambiente"><div class="th"><b>Sumar fotos del ambiente</b><span>${fs.length?fs.length+' foto'+(fs.length===1?'':'s')+' subida'+(fs.length===1?'':'s'):'Pendiente · sube 2 o 3 fotos'}</span></div><div class="acts"><button class="pri" data-shot="cam" data-id="${k}">📷 Tomar foto</button><button data-shot="gal" data-id="${k}">🖼 Subir de galería</button></div>${fs.length?`<div class="ph">${v}</div>`:''}</section>`;
+  return `<section class="todo${fs.length?' hecho':''}" aria-label="Sumar fotos del ambiente"><div class="th"><b>Sumar fotos del ambiente</b><span>${fs.length?fs.length+' foto'+(fs.length===1?'':'s')+' subida'+(fs.length===1?'':'s'):'Aún sin fotos'}</span></div><div class="acts"><button class="pri" data-shot="cam" data-id="${k}">📷 Tomar foto</button><button data-shot="gal" data-id="${k}">🖼 Subir de galería</button></div>${fs.length?`<div class="ph">${v}</div>`:''}</section>`;
 }
 function actividades(a,vname){
   const k=ambKey(a),d=vd({id:k}),n=d.fotos.length,listo=d.lev==='Realizado',nota=d.nota.trim().length>0;
